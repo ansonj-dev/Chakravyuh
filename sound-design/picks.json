@@ -1,0 +1,489 @@
+{
+ "music_main": {
+  "id": "411661",
+  "title": "Eastern Vibe Instrumental Loop",
+  "creator": "mooncubedesign",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 26.86,
+  "page": "https://freesound.org/people/mooncubedesign/sounds/411661",
+  "url": "https://cdn.freesound.org/previews/411/411661_5426702-hq.mp3",
+  "query": "sitar loop",
+  "tags": [
+   "chilled",
+   "djembe",
+   "eastern",
+   "indian",
+   "sitar",
+   "slow"
+  ],
+  "slot": "music_main",
+  "file": "src\\freesound\\411661.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "music_boss": {
+  "id": "608808",
+  "title": "Tribal Drums Jungle Beat Fast Ethno Cinematic Surround.wav",
+  "creator": "szegvari",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 36.29,
+  "page": "https://freesound.org/people/szegvari/sounds/608808",
+  "url": "https://cdn.freesound.org/previews/608/608808_2282212-hq.mp3",
+  "query": "tribal drums",
+  "tags": [
+   "Ambient",
+   "Bass",
+   "Beat",
+   "Cinematic",
+   "Drum",
+   "Drums",
+   "Ethno",
+   "Fast"
+  ],
+  "slot": "music_boss",
+  "file": "src\\freesound\\608808.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_astra": {
+  "id": "394178",
+  "title": "Longbow Release 1.wav",
+  "creator": "saturdaysoundguy",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 0.53,
+  "page": "https://freesound.org/people/saturdaysoundguy/sounds/394178",
+  "url": "https://cdn.freesound.org/previews/394/394178_7280678-hq.mp3",
+  "query": "arrow whoosh",
+  "tags": [
+   "arrow",
+   "bow",
+   "long",
+   "longbow",
+   "single",
+   "twang",
+   "twitch",
+   "weapon"
+  ],
+  "slot": "sfx_astra",
+  "file": "src\\freesound\\394178.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_hit": {
+  "id": "547035",
+  "title": "Hit Impact Sword",
+  "creator": "Eponn",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.3,
+  "page": "https://freesound.org/people/Eponn/sounds/547035",
+  "url": "https://cdn.freesound.org/previews/547/547035_7614679-hq.mp3",
+  "query": "sword hit flesh",
+  "tags": [
+   "slash",
+   "impact",
+   "ancient",
+   "heavy-hit",
+   "sword",
+   "terror",
+   "war",
+   "knife"
+  ],
+  "slot": "sfx_hit",
+  "file": "src\\freesound\\547035.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_death": {
+  "id": "434129",
+  "title": "Die.wav",
+  "creator": "89o",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 0.88,
+  "page": "https://freesound.org/people/89o/sounds/434129",
+  "url": "https://cdn.freesound.org/previews/434/434129_5834290-hq.mp3",
+  "query": "monster death",
+  "tags": [
+   "death",
+   "die",
+   "dying",
+   "monster",
+   "scary",
+   "scream",
+   "yell"
+  ],
+  "slot": "sfx_death",
+  "file": "src\\freesound\\434129.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_burst": {
+  "id": "413219",
+  "title": "Energy impact 1",
+  "creator": "ihitokage",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.82,
+  "page": "https://freesound.org/people/ihitokage/sounds/413219",
+  "url": "https://cdn.freesound.org/previews/413/413219_1675920-hq.mp3",
+  "query": "magic explosion",
+  "tags": [
+   "anime",
+   "energy",
+   "explosion",
+   "fate",
+   "impact",
+   "laser",
+   "magic",
+   "spell"
+  ],
+  "slot": "sfx_burst",
+  "file": "src\\freesound\\413219.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_conch": {
+  "id": "78974",
+  "title": "Conch.wav",
+  "creator": "RoofDog",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 10.87,
+  "page": "https://freesound.org/people/RoofDog/sounds/78974",
+  "url": "https://cdn.freesound.org/previews/78/78974_1227539-hq.mp3",
+  "query": "conch shell",
+  "tags": [],
+  "slot": "sfx_conch",
+  "file": "src\\freesound\\78974.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_hurt": {
+  "id": "464486",
+  "title": "Male Grunting In Pain",
+  "creator": "elynch0901",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 0.57,
+  "page": "https://freesound.org/people/elynch0901/sounds/464486",
+  "url": "https://cdn.freesound.org/previews/464/464486_4814007-hq.mp3",
+  "query": "male grunt pain",
+  "tags": [
+   "Attacked",
+   "Grunt",
+   "Male",
+   "Pain"
+  ],
+  "slot": "sfx_hurt",
+  "file": "src\\freesound\\464486.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_gate": {
+  "id": "243699",
+  "title": "Hidden Wall Opening",
+  "creator": "ertfelda",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 3.54,
+  "page": "https://freesound.org/people/ertfelda/sounds/243699",
+  "url": "https://cdn.freesound.org/previews/243/243699_3752922-hq.mp3",
+  "query": "stone door",
+  "tags": [
+   "crypt",
+   "door",
+   "hidden",
+   "open",
+   "pyramid",
+   "scrape",
+   "stone",
+   "temple"
+  ],
+  "slot": "sfx_gate",
+  "file": "src\\freesound\\243699.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_close": {
+  "id": "367221",
+  "title": "Heavy_wooden_door_close_mansion.wav",
+  "creator": "elliott.klein",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 3.12,
+  "page": "https://freesound.org/people/elliott.klein/sounds/367221",
+  "url": "https://cdn.freesound.org/previews/367/367221_2816253-hq.mp3",
+  "query": "heavy door slam",
+  "tags": [
+   "close",
+   "closing",
+   "door",
+   "heavy",
+   "shut",
+   "slam"
+  ],
+  "slot": "sfx_close",
+  "file": "src\\freesound\\367221.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_pickup": {
+  "id": "376745",
+  "title": "Fantasy_ui_Button_3.wav",
+  "creator": "ZenithInfinitiveStudios",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.26,
+  "page": "https://freesound.org/people/ZenithInfinitiveStudios/sounds/376745",
+  "url": "https://cdn.freesound.org/previews/376/376745_5968849-hq.mp3",
+  "query": "magic chime",
+  "tags": [
+   "Button",
+   "Fantasy",
+   "airy",
+   "bell",
+   "chime",
+   "chimes",
+   "crystal",
+   "ethereal"
+  ],
+  "slot": "sfx_pickup",
+  "file": "src\\freesound\\376745.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_roar": {
+  "id": "489901",
+  "title": "Scary Monster Roar #2",
+  "creator": "NicknameLarry",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 2.78,
+  "page": "https://freesound.org/people/NicknameLarry/sounds/489901",
+  "url": "https://cdn.freesound.org/previews/489/489901_10418401-hq.mp3",
+  "query": "monster roar",
+  "tags": [
+   "creepy",
+   "horror",
+   "monster",
+   "roar",
+   "scary"
+  ],
+  "slot": "sfx_roar",
+  "file": "src\\freesound\\489901.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_victory": {
+  "id": "242207",
+  "title": "fanfare.mp3",
+  "creator": "Wagna",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 8.14,
+  "page": "https://freesound.org/people/Wagna/sounds/242207",
+  "url": "https://cdn.freesound.org/previews/242/242207_3271346-hq.mp3",
+  "query": "success fanfare",
+  "tags": [
+   "announcement",
+   "bonus",
+   "brass",
+   "complete",
+   "fanfare",
+   "game",
+   "good",
+   "king"
+  ],
+  "slot": "sfx_victory",
+  "file": "src\\freesound\\242207.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_defeat": {
+  "id": "157432",
+  "title": "Gong",
+  "creator": "qubodup",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 4.93,
+  "page": "https://freesound.org/people/qubodup/sounds/157432",
+  "url": "https://cdn.freesound.org/previews/157/157432_71257-hq.mp3",
+  "query": "gong",
+  "tags": [
+   "Mallets",
+   "chime",
+   "gong",
+   "instrument",
+   "percussion"
+  ],
+  "slot": "sfx_defeat",
+  "file": "src\\freesound\\157432.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_spawn": {
+  "id": "478179",
+  "title": "Spawn sound",
+  "creator": "Contant_aghony",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.84,
+  "page": "https://freesound.org/people/Contant_aghony/sounds/478179",
+  "url": "https://cdn.freesound.org/previews/478/478179_10218823-hq.mp3",
+  "query": "magic spawn",
+  "tags": [
+   "appear",
+   "fantasy",
+   "magic",
+   "sci-fi",
+   "science",
+   "spawn"
+  ],
+  "slot": "sfx_spawn",
+  "file": "src\\freesound\\478179.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_warn": {
+  "id": "592573",
+  "title": "Laser Charge Up (Stronger)",
+  "creator": "magnuswaker",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.1,
+  "page": "https://freesound.org/people/magnuswaker/sounds/592573",
+  "url": "https://cdn.freesound.org/previews/592/592573_11537497-hq.mp3",
+  "query": "charge up",
+  "tags": [
+   "armament",
+   "charge",
+   "energy",
+   "future",
+   "futuristic",
+   "laser",
+   "sci-fi",
+   "up"
+  ],
+  "slot": "sfx_warn",
+  "file": "src\\freesound\\592573.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_enemy_shot": {
+  "id": "539972",
+  "title": "Fire Burst Flash",
+  "creator": "Za-Games",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 0.76,
+  "page": "https://freesound.org/people/Za-Games/sounds/539972",
+  "url": "https://cdn.freesound.org/previews/539/539972_12029332-hq.mp3",
+  "query": "fireball",
+  "tags": [
+   "flames",
+   "burning",
+   "burst",
+   "fire",
+   "gas",
+   "weapon",
+   "burner",
+   "woosh"
+  ],
+  "slot": "sfx_enemy_shot",
+  "file": "src\\freesound\\539972.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_slam": {
+  "id": "669714",
+  "title": "single big impact, large creature jumping down.wav",
+  "creator": "vestibule-door",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 1.87,
+  "page": "https://freesound.org/people/vestibule-door/sounds/669714",
+  "url": "https://cdn.freesound.org/previews/669/669714_14100561-hq.mp3",
+  "query": "heavy impact thud",
+  "tags": [
+   "drop",
+   "fall",
+   "heavy",
+   "hit",
+   "jump",
+   "landing",
+   "thud",
+   "thwack"
+  ],
+  "slot": "sfx_slam",
+  "file": "src\\freesound\\669714.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ },
+ "sfx_ui": {
+  "id": "253168",
+  "title": "SFX UI Button Click",
+  "creator": "suntemple",
+  "license": "cc0",
+  "license_version": "1.0",
+  "duration": 0.16,
+  "page": "https://freesound.org/people/suntemple/sounds/253168",
+  "url": "https://cdn.freesound.org/previews/253/253168_4404552-hq.mp3",
+  "query": "ui click",
+  "tags": [
+   "button",
+   "click",
+   "game",
+   "gui",
+   "menu",
+   "procedural",
+   "sfx",
+   "synth"
+  ],
+  "slot": "sfx_ui",
+  "file": "src\\freesound\\253168.mp3",
+  "page_licences": [
+   "publicdomain/zero/1.0"
+  ],
+  "verified": true
+ }
+}

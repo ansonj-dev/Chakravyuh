@@ -1,0 +1,87 @@
+{
+  "ecs7": true,
+  "runtimeVersion": "7",
+  "display": {
+    "title": "Chakravyuh: Mantra",
+    "description": "Fight through the 26-seal Chakravyuh of living Sanskrit and English letters, slay 25 guardian asuras and face Kaalchakra, the Z-seal Lord of Time. Game Over 2026 jam entry.",
+    "navmapThumbnail": "images/scene-thumbnail.png",
+    "favicon": "favicon_asset"
+  },
+  "owner": "",
+  "contact": {
+    "name": "Damson",
+    "email": ""
+  },
+  "main": "bin/index.js",
+  "tags": [
+    "game",
+    "boss-fight",
+    "hindu-mythology",
+    "chakravyuh"
+  ],
+  "scene": {
+    "parcels": [
+      "0,0",
+      "0,1",
+      "0,2",
+      "0,3",
+      "0,4",
+      "1,0",
+      "1,1",
+      "1,2",
+      "1,3",
+      "1,4",
+      "2,0",
+      "2,1",
+      "2,2",
+      "2,3",
+      "2,4",
+      "3,0",
+      "3,1",
+      "3,2",
+      "3,3",
+      "3,4",
+      "4,0",
+      "4,1",
+      "4,2",
+      "4,3",
+      "4,4"
+    ],
+    "base": "0,0"
+  },
+  "spawnPoints": [
+    {
+      "name": "spawn1",
+      "default": true,
+      "position": {
+        "x": [
+          38.5,
+          41.5
+        ],
+        "y": [
+          0,
+          0
+        ],
+        "z": [
+          2.200000047683716,
+          5.199999809265137
+        ]
+      },
+      "cameraTarget": {
+        "x": 40,
+        "y": 2,
+        "z": 20
+      }
+    }
+  ],
+  "featureToggles": {
+    "voiceChat": "enabled",
+    "portableExperiences": "enabled"
+  },
+  "skyboxConfig": {
+    "fixedTime": 64800,
+    "transitionMode": 0
+  },
+  "landscapeTerrain": false,
+  "rating": "A"
+}

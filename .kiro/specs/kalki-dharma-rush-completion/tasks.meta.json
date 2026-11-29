@@ -1,0 +1,746 @@
+{
+  "pbtResults": {
+    "2.4 Write property tests for bounded lane state and adapter parity": {
+      "status": "passed",
+      "lastRunTimestamp": 1795872648412
+    },
+    "2.7 Write property tests for live gate labels": {
+      "status": "failed",
+      "failingExample": "Focused test command failed before executing the property: Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\\Users\\Administrator\\Decentraland\\Scenes\\KALKI\\node_modules\\@dcl\\sdk\\ecs' imported from src/game/gates.ts; Node suggested importing @dcl/sdk/ecs.js.",
+      "lastRunTimestamp": 1795873523851
+    },
+    "2.5 Write property tests for gate arithmetic and idempotence": {
+      "status": "passed",
+      "lastRunTimestamp": 1795873527096
+    },
+    "2.6 Write property tests for missed checkpoints": {
+      "status": "passed",
+      "lastRunTimestamp": 1795873580629
+    }
+  },
+  "executionHistory": {
+    "1.1 Create a one-time static entity resolver for the existing composite": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870606820
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870650805
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870933041
+      }
+    ],
+    "1.2 Add the existing-workspace test harness for deterministic runtime tests": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870607513
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870651243
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870933427
+      }
+    ],
+    "1.3 Add baseline integration assertions for the actual KALKI project": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870608142
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870945553
+      }
+    ],
+    "Checkpoint A - Ensure baseline tests pass, verify the one-parcel guard, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870608762
+      }
+    ],
+    "2.1 Reconcile the authoritative state, API, balance, and reset baseline": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870609442
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870944769
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795871244040
+      }
+    ],
+    "2.2 Implement exactly three checkpoint gates with live option state": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870610102
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872477544
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872860579
+      }
+    ],
+    "2.3 Wire start, gate progression, and reset through the single runtime owner": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870610796
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873417469
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873699152
+      }
+    ],
+    "2.4 Write property tests for bounded lane state and adapter parity": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870611482
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872478173
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872860923
+      }
+    ],
+    "2.5 Write property tests for gate arithmetic and idempotence": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870612113
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873417272
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873699390
+      }
+    ],
+    "2.6 Write property tests for missed checkpoints": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870612776
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873417651
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873704835
+      }
+    ],
+    "2.7 Write property tests for live gate labels": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870613421
+      },
+      {
+        "executionId": "68e735e5-6d65-4b22-9862-534a31cfa5b2",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873417803
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874239357
+      }
+    ],
+    "Checkpoint B - Ensure state, gate, and property tests pass, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870614026
+      }
+    ],
+    "3.1 Add a centralized bounded runtime visual registry": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870614692
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870945153
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874239977
+      }
+    ],
+    "3.2 Implement the logical-army and visible-formation split": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870615339
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872477884
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872860774
+      }
+    ],
+    "3.3 Add representative army and pool cleanup example tests": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870615998
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873845693
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874239704
+      }
+    ],
+    "3.4 Write property tests for logical versus visible army strength": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870616683
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874247330
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874804207
+      }
+    ],
+    "4.1 Implement the bounded Asura wave controller": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870617297
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795873852426
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874238986
+      }
+    ],
+    "4.2 Implement deterministic auto-fire and automatic wave-to-boss progression": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870617944
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874247084
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874797547
+      }
+    ],
+    "4.3 Write property tests for nearest-target auto-fire": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870618602
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874247668
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874798004
+      }
+    ],
+    "4.4 Write property tests for contact lower bounds": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870619303
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874248164
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874798384
+      }
+    ],
+    "Checkpoint C - Ensure army, wave, auto-fire, and pool tests pass, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870619948
+      }
+    ],
+    "5.1 Bind the authored Titan and implement exact health phases": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870620616
+      }
+    ],
+    "5.2 Implement fair telegraphs, shield-first damage, summons, and Divine-Strike-only finish": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870621273
+      }
+    ],
+    "5.3 Integrate boss transitions and complete reset cleanup": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870621905
+      }
+    ],
+    "5.4 Write property tests for Titan phase thresholds": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870622624
+      }
+    ],
+    "5.5 Write property tests for fair telegraph resolution": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870623264
+      }
+    ],
+    "5.6 Write property tests for Divine-Strike-only completion": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870623899
+      }
+    ],
+    "5.7 Write property tests for Divine Strike visibility": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870624558
+      }
+    ],
+    "5.8 Write property tests for terminal-state combat guards": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870625260
+      }
+    ],
+    "5.9 Write property tests for bounded allocation and reset safety": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870625887
+      }
+    ],
+    "Checkpoint D - Ensure Titan, telegraph, Divine Strike, terminal-state, and reset tests pass, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870626513
+      }
+    ],
+    "6.1 Extend the immutable game-to-HUD state bridge": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870627162
+      },
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874247908
+      }
+    ],
+    "6.2 Update the editable React-ECS HUD for start, run, boss, and result states": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870627839
+      }
+    ],
+    "6.3 Wire verified desktop and mobile commands with per-frame deduplication": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870628477
+      }
+    ],
+    "6.4 Add HUD contract and input parity tests": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870629120
+      }
+    ],
+    "7.1 Reconcile static ownership and existing GLB references": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870629760
+      }
+    ],
+    "7.2 Wire role-based runtime visuals and bounded fallback effects": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870630385
+      }
+    ],
+    "7.3 Write property tests for the parcel envelope": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870631034
+      }
+    ],
+    "8.1 Add an asset and runtime-reference validator for the existing Build Pack": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870631669
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870651649
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870933809
+      }
+    ],
+    "8.2 Verify deployment filtering and preserve runtime inputs": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870632349
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870945894
+      },
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795871243773
+      }
+    ],
+    "8.3 Add the SDK7 build-integrity check": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870632996
+      },
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872478478
+      }
+    ],
+    "Checkpoint E - Ensure HUD/input tests, build checks, asset validation, and `.dclignore` checks pass, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870633618
+      }
+    ],
+    "9.1 Capture static and representative live Creator Hub metrics": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870634252
+      }
+    ],
+    "9.2 Add a budget acceptance gate to the validation path": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870634939
+      }
+    ],
+    "10.1 Establish Explorer readiness and enforce the unavailable-runtime stop condition": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870635616
+      }
+    ],
+    "10.2 Capture a successful retail-camera run and critical gameplay evidence": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870636289
+      }
+    ],
+    "10.3 Capture defeat, retry, duplicate-gate, and terminal-guard evidence": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870636940
+      }
+    ],
+    "10.4 Capture readability and mobile-input evidence": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870637640
+      }
+    ],
+    "10.5 Finalize runtime evidence state and restore the retail camera": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870638259
+      }
+    ],
+    "Checkpoint F - Ensure runtime evidence is complete or explicitly unavailable, restore the retail camera, and ask the user if questions arise.": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870638894
+      }
+    ],
+    "11.1 Generate the separate build and runtime completion record": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870639525
+      }
+    ],
+    "11.2 Enforce the completion label gate": [
+      {
+        "executionId": "a5a85238-0c69-41d8-98dc-714f79752a3c",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795870640168
+      }
+    ],
+    "6.5 Implement the Typography_System and live TextShape label contract": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872459062
+      }
+    ],
+    "6.6 Enforce desktop/mobile placement, contrast, and audio-off readability": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872459446
+      }
+    ],
+    "6.7 Write property tests for live labels, layout, contrast, and audio independence": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872459845
+      }
+    ],
+    "7.4 Implement the `AnimationBeat` registry and `BeatController`": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872460224
+      }
+    ],
+    "7.5 Add bounded tween/dt motion and `MotionSafetyBudget` enforcement": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872460651
+      }
+    ],
+    "7.6 Integrate `Causeway_Intro` and `Gate_Frame_Ring`": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872461038
+      }
+    ],
+    "7.7 Integrate `Guardian_Formation` and `Asura_Advance_Defeat`": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872461401
+      }
+    ],
+    "7.8 Integrate `Titan_Core_Telegraph` and `Divine_Strike`": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872461843
+      }
+    ],
+    "7.9 Integrate `Portal_Activation` and `Victory_Transition`": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872462200
+      }
+    ],
+    "7.10 Implement the constrained Visual_Runway material and environment contract": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872462701
+      }
+    ],
+    "7.11 Add property tests for animation coverage and fixed ownership": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872463140
+      }
+    ],
+    "7.12 Add property tests for runway palette, atmosphere, bounds, and motion safety": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872463559
+      }
+    ],
+    "8.4 Add static visual-polish and dependency-scope checks": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872464085
+      }
+    ],
+    "8.5 Add completion-evidence schema checks for build versus runtime claims": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872464477
+      }
+    ],
+    "9.3 Capture peak-state metrics for Animation_Coverage and visual polish": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872464847
+      }
+    ],
+    "9.4 Validate budget fallback decisions without changing scene layout": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872465231
+      }
+    ],
+    "10.6 Capture Explorer evidence for all Animation_Beats": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872465607
+      }
+    ],
+    "10.7 Capture desktop/mobile runway, typography, contrast, and audio-off evidence": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872465993
+      }
+    ],
+    "10.8 Capture motion-safety and peak performance evidence": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872466379
+      }
+    ],
+    "11.3 Add the Requirements 11–14 evidence matrix to the Completion_Record": [
+      {
+        "executionId": "e0b1bd5f-e2b1-4790-b1c8-a7931312c738",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795872466750
+      }
+    ],
+    "2. Reconcile gameplay state and gate system": [
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874240246
+      }
+    ],
+    "3. Army, formation, and bounded runtime pools": [
+      {
+        "executionId": "2dfd3ff4-8bda-497b-a915-8dd213287770",
+        "chatSessionId": "sess_11728cca-87b0-4a10-a303-76d48b67a570",
+        "timestamp": 1795874804884
+      }
+    ]
+  }
+}
