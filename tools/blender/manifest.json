@@ -1,0 +1,1416 @@
+{
+ "A": {
+  "name": "Aghasura",
+  "tris": 5592,
+  "parts": [
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "upper",
+    "parent": null,
+    "pos": [
+     -0.0,
+     1.3,
+     -0.05
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": "upper",
+    "pos": [
+     0.447,
+     0.94,
+     0.05
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": "upper",
+    "pos": [
+     -0.447,
+     0.94,
+     0.05
+    ]
+   }
+  ],
+  "height": 3.75,
+  "size": [
+   2.12,
+   3.75,
+   1.93
+  ],
+  "bytes": 214140
+ },
+ "B": {
+  "name": "Bakasura",
+  "tris": 3574,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.171,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.171,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.423,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.423,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "wingR",
+    "parent": null,
+    "pos": [
+     0.3,
+     2.2,
+     -0.2
+    ]
+   },
+   {
+    "part": "wingL",
+    "parent": null,
+    "pos": [
+     -0.3,
+     2.2,
+     -0.2
+    ]
+   }
+  ],
+  "height": 3.49,
+  "size": [
+   3.9,
+   3.49,
+   1.51
+  ],
+  "bytes": 177560
+ },
+ "C": {
+  "name": "Chanda",
+  "tris": 4824,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.517,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.517,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.21,
+  "size": [
+   3.6,
+   3.21,
+   1.0
+  ],
+  "bytes": 184020
+ },
+ "D": {
+  "name": "Dhenukasura",
+  "tris": 4690,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.493,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.493,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.27,
+  "size": [
+   2.68,
+   3.27,
+   1.38
+  ],
+  "bytes": 183608
+ },
+ "E": {
+  "name": "Ekaaksha",
+  "tris": 4988,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.493,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.493,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.23,
+  "size": [
+   1.94,
+   3.23,
+   1.3
+  ],
+  "bytes": 181244
+ },
+ "F": {
+  "name": "Phenasura",
+  "tris": 5194,
+  "parts": [
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.564,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.564,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.17,
+  "size": [
+   2.26,
+   3.17,
+   2.09
+  ],
+  "bytes": 146896
+ },
+ "G": {
+  "name": "Gajasura",
+  "tris": 4070,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.257,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.257,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.635,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.635,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.16,
+  "size": [
+   2.28,
+   3.16,
+   1.43
+  ],
+  "bytes": 151792
+ },
+ "H": {
+  "name": "Hiranyakashipu",
+  "tris": 5100,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.228,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.228,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.564,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.564,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.25,
+  "size": [
+   2.62,
+   3.25,
+   1.51
+  ],
+  "bytes": 200304
+ },
+ "I": {
+  "name": "Indrajit",
+  "tris": 4072,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.181,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.181,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.447,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.447,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.23,
+  "size": [
+   3.06,
+   3.23,
+   1.57
+  ],
+  "bytes": 158464
+ },
+ "J": {
+  "name": "Jalandhara",
+  "tris": 5420,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.493,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.493,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.66,
+  "size": [
+   2.15,
+   3.66,
+   1.85
+  ],
+  "bytes": 189276
+ },
+ "K": {
+  "name": "Kumbhakarna",
+  "tris": 4670,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.294,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.294,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.729,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.729,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.04,
+  "size": [
+   3.06,
+   3.04,
+   1.47
+  ],
+  "bytes": 164508
+ },
+ "L": {
+  "name": "Lavanasura",
+  "tris": 4716,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.19,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.19,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.47,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.47,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.66,
+  "size": [
+   2.13,
+   3.66,
+   1.22
+  ],
+  "bytes": 173824
+ },
+ "M": {
+  "name": "Mahishasura",
+  "tris": 3794,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.247,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.247,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.611,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.611,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.47,
+  "size": [
+   3.04,
+   3.47,
+   1.28
+  ],
+  "bytes": 146160
+ },
+ "N": {
+  "name": "Narakasura",
+  "tris": 4468,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.517,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.517,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.27,
+  "size": [
+   2.52,
+   3.27,
+   1.41
+  ],
+  "bytes": 197540
+ },
+ "O": {
+  "name": "Oghasura",
+  "tris": 4798,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.54,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.54,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.1,
+  "size": [
+   2.12,
+   3.1,
+   1.7
+  ],
+  "bytes": 174272
+ },
+ "P": {
+  "name": "Putana",
+  "tris": 4880,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.156,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.156,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.385,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.385,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.22,
+  "size": [
+   2.04,
+   3.22,
+   1.47
+  ],
+  "bytes": 195728
+ },
+ "Q": {
+  "name": "Qalasura",
+  "tris": 4692,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.181,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.181,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.447,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.447,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.74,
+  "size": [
+   2.33,
+   3.74,
+   1.73
+  ],
+  "bytes": 201108
+ },
+ "R": {
+  "name": "Raktabija",
+  "tris": 4628,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.209,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.517,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.517,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.27,
+  "size": [
+   2.04,
+   3.27,
+   2.09
+  ],
+  "bytes": 173316
+ },
+ "S": {
+  "name": "Shumbha",
+  "tris": 4552,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.54,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.54,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.28,
+  "size": [
+   2.73,
+   3.28,
+   1.46
+  ],
+  "bytes": 179836
+ },
+ "T": {
+  "name": "Tadaka",
+  "tris": 5292,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.228,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.228,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.564,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.564,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.24,
+  "size": [
+   2.22,
+   3.24,
+   1.38
+  ],
+  "bytes": 178996
+ },
+ "U": {
+  "name": "Upasunda",
+  "tris": 4752,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.54,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.54,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.22,
+  "size": [
+   2.98,
+   3.22,
+   1.45
+  ],
+  "bytes": 178800
+ },
+ "V": {
+  "name": "Vritra",
+  "tris": 2228,
+  "parts": [
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "upper",
+    "parent": null,
+    "pos": [
+     -0.7,
+     0.553,
+     -0.449
+    ]
+   }
+  ],
+  "height": 3.34,
+  "size": [
+   2.63,
+   3.34,
+   2.36
+  ],
+  "bytes": 71976
+ },
+ "W": {
+  "name": "Wyala",
+  "tris": 3702,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.54,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.54,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.4,
+  "size": [
+   2.2,
+   3.4,
+   1.1
+  ],
+  "bytes": 142848
+ },
+ "X": {
+  "name": "Akshasura",
+  "tris": 5712,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.199,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.493,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.493,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.35,
+  "size": [
+   2.62,
+   3.35,
+   1.44
+  ],
+  "bytes": 229884
+ },
+ "Y": {
+  "name": "Yatudhana",
+  "tris": 5344,
+  "parts": [
+   {
+    "part": "legR",
+    "parent": null,
+    "pos": [
+     0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "legL",
+    "parent": null,
+    "pos": [
+     -0.219,
+     1.38,
+     -0.0
+    ]
+   },
+   {
+    "part": "body",
+    "parent": null,
+    "pos": [
+     -0.0,
+     0.0,
+     -0.0
+    ]
+   },
+   {
+    "part": "armR",
+    "parent": null,
+    "pos": [
+     0.54,
+     2.24,
+     -0.0
+    ]
+   },
+   {
+    "part": "armL",
+    "parent": null,
+    "pos": [
+     -0.54,
+     2.24,
+     -0.0
+    ]
+   }
+  ],
+  "height": 3.33,
+  "size": [
+   2.22,
+   3.33,
+   1.77
+  ],
+  "bytes": 228888
+ }
+}

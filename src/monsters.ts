@@ -16,11 +16,12 @@ import { tryAstra } from './combat'
 import { BIJA, MonDef } from './config'
 import { burst, dropAmrit, fireProj, ringFx } from './fx'
 import { CX, CZ, GROUP_BOUNDS } from './generated/layout'
+import { MODELS } from './generated/models'
 import { hurtPlayer, playerPos } from './player'
 import { S } from './state'
 import { angDiff, clamp, label, pivot, prim, RGB, TAU, yawTo } from './util'
 
-type AnimKind = 'leg' | 'arm' | 'armR' | 'seg' | 'wing'
+type AnimKind = 'leg' | 'arm' | 'armR' | 'seg' | 'wing' | 'sway'
 interface Anim { e: Entity; kind: AnimKind; i: number; base?: number }
 
 export interface Monster {
@@ -196,7 +197,44 @@ function buildBird(m: Monster) {
   m.height = 4.3
 }
 
+// Blender-built guardian: one GLB per moving part, each placed at its joint so the same
+// leg / arm / wing swings as the primitive bodies above drive it.
+const PART_ANIM: { [part: string]: { kind: AnimKind; i: number } } = {
+  legL: { kind: 'leg', i: -1 },
+  legR: { kind: 'leg', i: 1 },
+  armL: { kind: 'arm', i: -1 },
+  armR: { kind: 'armR', i: 1 },
+  wingL: { kind: 'wing', i: -1 },
+  wingR: { kind: 'wing', i: 1 },
+  upper: { kind: 'sway', i: 0 }
+}
+
+function buildModel(m: Monster, key: string) {
+  const md = MODELS[key]
+  const ents: { [part: string]: Entity } = {}
+  for (const p of md.parts) {
+    const e = engine.addEntity()
+    const parent = p.parent ? ents[p.parent] : m.root
+    Transform.create(e, { parent, position: Vector3.create(p.pos[0], p.pos[1], p.pos[2]) })
+    GltfContainer.create(e, { src: `assets/Models/monsters/${key}/${p.part}.glb`, visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
+    ents[p.part] = e
+    const a = PART_ANIM[p.part]
+    if (a) m.anim.push({ e, kind: a.kind, i: a.i })
+  }
+  m.height = md.height
+}
+
+function modelKey(def: MonDef): string | undefined {
+  const k = def.model ?? def.letter
+  return MODELS[k] ? k : undefined
+}
+
 function dims(def: MonDef): [number, number, number] {
+  const k = modelKey(def)
+  if (k) {
+    const s = MODELS[k].size
+    return [Math.max(1.3, s[0] * 0.6), s[1], Math.max(1.3, s[2])]
+  }
   switch (def.body) {
     case 'serpent': return [1.8, 2.0, 3.2]
     case 'beast': return [2.0, 2.3, 3.2]
@@ -219,12 +257,16 @@ export function spawnMonster(def: MonDef, x: number, z: number, group: number): 
     stun: 0, pop: 0, dashDx: 0, dashDz: 1, dashHit: false, windT: 0, rmin, rmax, group, anim: [], ph: Math.random() * 6,
     height: 3, moving: false, scaleBase: def.scale
   }
-  switch (def.body) {
-    case 'serpent': buildSerpent(m); break
-    case 'beast': buildBeast(m); break
-    case 'bird': buildBird(m); break
-    case 'giant': buildHumanoid(m, true); break
-    default: buildHumanoid(m, false)
+  const key = modelKey(def)
+  if (key) buildModel(m, key)
+  else {
+    switch (def.body) {
+      case 'serpent': buildSerpent(m); break
+      case 'beast': buildBeast(m); break
+      case 'bird': buildBird(m); break
+      case 'giant': buildHumanoid(m, true); break
+      default: buildHumanoid(m, false)
+    }
   }
 
   // pointer hit-box (pointer layer only: never blocks the player)
@@ -261,7 +303,7 @@ export function spawnMonster(def: MonDef, x: number, z: number, group: number): 
     m.sigil = s
   }
   monsters.push(m)
-  burst('spawn', x, 0.4, z)
+  burst('spawn', x, 0.4, z, def.accent)
   return m
 }
 
@@ -273,7 +315,7 @@ export function damageMonster(m: Monster, dmg: number) {
   if (m.state === 'dead' || m.state === 'spawn') return
   m.hp -= dmg
   m.pop = 0.14
-  burst('hit', m.x, m.height * m.def.scale * 0.55, m.z)
+  burst('hit', m.x, m.height * m.def.scale * 0.55, m.z, m.def.accent)
   sfx('sfx_hit', 0.6, 0.9 + Math.random() * 0.25)
   S.lastHit = { name: m.def.name, title: m.def.title, hp: Math.max(0, m.hp), max: m.max, t: 3 }
   Transform.getMutable(m.barFg).scale.x = BAR_W * clamp(m.hp / m.max, 0.001, 1)
@@ -292,7 +334,7 @@ function kill(m: Monster) {
     S.killedCount++
   }
   sfx('sfx_death', 0.75, 0.9 + Math.random() * 0.2)
-  burst('death', m.x, m.height * m.def.scale * 0.5, m.z)
+  burst('death', m.x, m.height * m.def.scale * 0.5, m.z, m.def.accent)
   if (m.def.splits) {
     for (const sx of [-1, 1]) {
       const a = Math.atan2(m.z - CZ, m.x - CX) + sx * 0.12
@@ -474,7 +516,7 @@ export function updateMonsters(dt: number, time: number) {
         } else {
           const R = 2.7
           if (dist < R + 0.3) hurtPlayer(2)
-          burst('slam', m.x, 0.3, m.z)
+          burst('slam', m.x, 0.3, m.z, def.accent)
           ringFx(m.x, 0.15, m.z, R * 2.2, 0.4, 500)
           sfx('sfx_slam', 0.7, 0.95 + Math.random() * 0.15)
           m.state = 'idle'
@@ -570,6 +612,10 @@ function render(m: Monster, px: number, pz: number, dist: number, time: number, 
       t.rotation = Quaternion.fromEulerDegrees(0, 0, a.i * Math.sin(time * 10 + m.ph) * 38)
     } else if (a.kind === 'seg') {
       t.position.x = Math.sin(time * 5 - a.i * 0.8 + m.ph) * 0.34 * Math.min(1, a.i / 3)
+    } else if (a.kind === 'sway') {
+      // serpent upper body: same 5 rad/s weave as the old segment wiggle, leaning in on the wind-up
+      const lean = m.state === 'wind' ? -18 * clamp(m.t / m.windT, 0, 1) : m.state === 'dash' ? -12 : 0
+      t.rotation = Quaternion.fromEulerDegrees(lean, Math.sin(time * 5 + m.ph - 0.8) * 10, Math.sin(time * 5 + m.ph) * 9)
     }
   }
 

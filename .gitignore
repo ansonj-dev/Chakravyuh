@@ -12,3 +12,5 @@ yarn-error.log*
 .mcp.json
 # Kiro MCP config — contains local tokens/API keys, do not commit
 .kiro/settings/mcp.json
+# Blender auto-backups
+*.blend1

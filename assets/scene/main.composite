@@ -66457,14 +66457,14 @@
         "0": {
           "json": {
             "name": "Chakravyuh: Mantra",
-            "description": "Fight through the 26-seal Chakravyuh of living Sanskrit and English letters, slay 25 guardian asuras and face Kaalchakra, the Z-seal Lord of Time. Game Over 2026 jam entry.",
-            "thumbnail": "images/scene-thumbnail.png",
+            "description": "Chakravyuh is an epic mythological action game where players battle through a mystical circular arena, defeating 25 Guardian Asuras (A–Y) to unlock the final boss, Kaalchakra, the Lord of Time. Wield Astra weapons, unleash powerful abilities, survive increasingly challenging rings, and break the ancient Chakravyuh to claim victory. 🔥",
+            "thumbnail": "assets/Images/Chakravyuh_thumbnail_1920x1080.png",
             "ageRating": "A",
             "categories": [
               "game"
             ],
-            "author": "Damson",
-            "email": "",
+            "author": "Anson",
+            "email": "ansonjosephmtc@gmail.com",
             "tags": [
               "boss-fight",
               "hindu-mythology",
@@ -66615,7 +66615,7 @@
               "fixedTime": 64800,
               "transitionMode": 0
             },
-            "creator": "",
+            "creator": "0x4420C1BfbAf323Eed67A4603dE81d4d668d1c906",
             "disableNearbyVoiceChat": false,
             "hideLandscapeTerrain": true,
             "multiplayerServer": false,

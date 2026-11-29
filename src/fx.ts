@@ -43,19 +43,27 @@ const PRESETS: { [k in FxKind]: Preset } = {
 const EMITTERS = 6
 const emitters: Entity[] = []
 let emitterI = 0
-const pending: Array<{ e: Entity; kind: FxKind }> = []
+const pending: Array<{ e: Entity; kind: FxKind; tint?: RGB }> = []
 
-export function burst(kind: FxKind, x: number, y: number, z: number) {
+/** `tint` recolours the preset (e.g. a guardian's accent colour): bright core -> darker tail */
+export function burst(kind: FxKind, x: number, y: number, z: number, tint?: RGB) {
   const e = emitters[emitterI++ % EMITTERS]
   if (ParticleSystem.has(e)) ParticleSystem.deleteFrom(e)
   Transform.createOrReplace(e, { position: Vector3.create(x, y, z) })
-  pending.push({ e, kind })
+  pending.push({ e, kind, tint })
 }
 
 function startPending() {
   while (pending.length) {
-    const { e, kind } = pending.pop()!
-    const p = PRESETS[kind]
+    const { e, kind, tint } = pending.pop()!
+    const base = PRESETS[kind]
+    const p: Preset = tint
+      ? {
+          ...base,
+          c0: [tint[0] * 0.75 + 0.25, tint[1] * 0.75 + 0.25, tint[2] * 0.75 + 0.25],
+          c1: [tint[0] * 0.5, tint[1] * 0.5, tint[2] * 0.5]
+        }
+      : base
     ParticleSystem.createOrReplace(e, {
       active: true,
       rate: 0,
