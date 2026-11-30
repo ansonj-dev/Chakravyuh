@@ -106,7 +106,8 @@ export function resetGame(keepBuild = false, hard = false) {
   animateLetters()
   showArmoury(true)
   respawnFor(0)
-  playMusic('music_main', 0.4)
+  playMusic('music_mantra', 0.4)
+  sfx('sfx_mantra_open', 0.85)
   teleportTo(SPAWN.x, SPAWN.z, 40, 20)
 }
 
@@ -423,6 +424,6 @@ export function gameSystem(dt: number) {
 export function initGame() {
   respawnFor(0)
   initLeaderboard()
-  playMusic('music_main', 0.4)
+  playMusic('music_mantra', 0.4)
   engine.addSystem(gameSystem, 10, 'game')
 }

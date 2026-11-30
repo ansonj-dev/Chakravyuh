@@ -22,10 +22,11 @@ function ensure(name: string) {
 
 /** one-shot sound effect (non-spatial). name is the file stem, e.g. 'sfx_hit' */
 export function sfx(name: string, volume = 0.7, pitch = 1) {
+  const ext = name.startsWith('sfx_mantra') || name.startsWith('sfx_weapon') ? '.mp3' : '.ogg'
   const p = ensure(name)
   const e = p.ents[p.i++ % POOL]
   AudioSource.createOrReplace(e, {
-    audioClipUrl: DIR + name + '.ogg',
+    audioClipUrl: DIR + name + ext,
     playing: true,
     loop: false,
     volume,

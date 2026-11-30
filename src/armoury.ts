@@ -124,6 +124,7 @@ export function takeWeapon(w: Weapon) {
   }
   sfx('sfx_pickup', 0.9, 0.9)
   sfx('sfx_gate', 0.5, 1.6)
+  sfx('sfx_weapon_take', 0.8)
   toast(`${w.name.toUpperCase()} TAKEN`, w.desc, 2.8)
 }
 
