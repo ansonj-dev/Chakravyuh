@@ -1,5 +1,5 @@
-import { ColliderLayer, engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Name, Transform } from '@dcl/sdk/ecs'
-import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
+import { ColliderLayer, engine, Entity, GltfContainer, Name, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { CORE_R, CX, CZ, GATE_DEG, GATE_W, LEDGE, SEAL_WORD, SEG_LEN, SIZE, WALL_H, WALL_R, WALL_T } from './generated/layout'
 
 /**
@@ -33,26 +33,26 @@ const RING_COL: Array<[number, number, number]> = [
 const LETTER_SCALE = 2.6
 const LETTER_Y = 2.45
 const PHYS_PTR = ColliderLayer.CL_PHYSICS | ColliderLayer.CL_POINTER
+const W = 'assets/Models/walls/'
 
 const yawQ = (deg: number) => Quaternion.fromEulerDegrees(0, deg, 0)
+
+/** GLB box with baked material + physics+pointer collider. The GLB is a unit cube scaled to size. */
+function colorBox(parent: Entity | undefined, name: string, p: Vector3, s: Vector3, r: Quaternion | undefined, glb: string, solid = true): Entity {
+  const e = engine.addEntity()
+  Transform.create(e, { position: p, scale: s, rotation: r ?? Quaternion.Identity(), parent })
+  GltfContainer.create(e, { src: glb, visibleMeshesCollisionMask: solid ? ColliderLayer.CL_PHYSICS | ColliderLayer.CL_POINTER : 0, invisibleMeshesCollisionMask: 0 })
+  Name.create(e, { value: name })
+  return e
+}
 
 function box(parent: Entity | undefined, name: string, p: Vector3, s: Vector3, r?: Quaternion, visible = true, mask?: number): Entity {
   const e = engine.addEntity()
   Transform.create(e, { position: p, scale: s, rotation: r ?? Quaternion.Identity(), parent })
-  Name.create(e, { value: name })
   if (visible) MeshRenderer.setBox(e)
   if (mask !== undefined) MeshCollider.setBox(e, mask)
+  Name.create(e, { value: name })
   return e
-}
-
-function mat(e: Entity, albedo: [number, number, number], em?: [number, number, number], intensity = 1, metal = 0.4, rough = 0.6) {
-  Material.setPbrMaterial(e, {
-    albedoColor: Color4.create(albedo[0], albedo[1], albedo[2], 1),
-    emissiveColor: em ? Color3.create(em[0], em[1], em[2]) : undefined,
-    emissiveIntensity: em ? intensity : undefined,
-    metallic: metal,
-    roughness: rough
-  })
 }
 
 function glyph(parent: Entity | undefined, src: string, p: Vector3, r: Quaternion, s: number, name: string): Entity {
@@ -91,10 +91,8 @@ function buildWalls() {
       const z = CZ + R * nz
       const yaw = 90 - (th * 180) / Math.PI // local +Z = outward
       const q = yawQ(yaw)
-      const slab = box(group, `R${k + 1} S${i} Slab`, Vector3.create(x, H / 2, z), Vector3.create(chord * 1.04, H, WALL_T), q, true, PHYS_PTR)
-      mat(slab, [0.07, 0.03, 0.06], col, 0.06, 0.5, 0.55)
-      const crown = box(group, `R${k + 1} S${i} Crown`, Vector3.create(x, H + 0.08, z), Vector3.create(chord * 1.04, 0.16, WALL_T + 0.22), q)
-      mat(crown, col, col, 2.2, 0, 0.3)
+      const slab = colorBox(group, `R${k + 1} S${i} Slab`, Vector3.create(x, H / 2, z), Vector3.create(chord * 1.04, H, WALL_T), q, W + `slab_${k}.glb`)
+      const crown = colorBox(group, `R${k + 1} S${i} Crown`, Vector3.create(x, H + 0.08, z), Vector3.create(chord * 1.04, 0.16, WALL_T + 0.22), q, W + `crown_${k}.glb`, false)
       // anti jump-and-glide: invisible physics-only ledge stacked on the wall
       box(group, `R${k + 1} S${i} Ledge`, Vector3.create(x, H + LEDGE / 2, z), Vector3.create(chord * 1.08, LEDGE, WALL_T), q, false, ColliderLayer.CL_PHYSICS)
 
@@ -126,10 +124,8 @@ function buildSeals() {
     Transform.create(root, { position: Vector3.create(CX + R * Math.cos(th), 0, CZ + R * Math.sin(th)), rotation: yawQ(yaw) })
     Name.create(root, { value: `GateSeal_${k}` })
     const w = GATE_W + 0.25
-    const slab = box(root, 'Seal Slab', Vector3.create(0, H / 2, 0), Vector3.create(w, H, WALL_T), undefined, true, PHYS_PTR)
-    mat(slab, [0.25, 0.02, 0.04], [1, 0.1, 0.1], 0.9, 0.2, 0.35)
-    const crown = box(root, 'Seal Crown', Vector3.create(0, H + 0.12, 0), Vector3.create(w, 0.24, WALL_T + 0.3))
-    mat(crown, [1, 0.8, 0.3], [1, 0.75, 0.25], 3, 0, 0.2)
+    const slab = colorBox(root, 'Seal Slab', Vector3.create(0, H / 2, 0), Vector3.create(w, H, WALL_T), undefined, W + 'seal_slab.glb')
+    const crown = colorBox(root, 'Seal Crown', Vector3.create(0, H + 0.12, 0), Vector3.create(w, 0.24, WALL_T + 0.3), undefined, W + 'seal_crown.glb', false)
     box(root, 'Seal Ledge', Vector3.create(0, H + LEDGE / 2, 0), Vector3.create(w, LEDGE, WALL_T), undefined, false, ColliderLayer.CL_PHYSICS)
     const L = SEAL_WORD[k]
     // Latin on the outside (you read the word as you approach each seal), Devanagari on the inside
@@ -145,9 +141,7 @@ function buildCore() {
   Name.create(g, { value: 'Boss Arena' })
   const dais = engine.addEntity()
   Transform.create(dais, { parent: g, position: Vector3.create(CX, 0.2, CZ), scale: Vector3.create(6.8, 0.36, 6.8) })
-  MeshRenderer.setCylinder(dais, 0.5, 0.52)
-  MeshCollider.setCylinder(dais, 0.5, 0.52, ColliderLayer.CL_PHYSICS)
-  mat(dais, [0.12, 0.05, 0.06], [1, 0.55, 0.1], 0.9, 0.7, 0.3)
+  GltfContainer.create(dais, { src: W + 'dais.glb', visibleMeshesCollisionMask: ColliderLayer.CL_PHYSICS, invisibleMeshesCollisionMask: 0 })
   for (let i = 0; i < 6; i++) {
     const a = ((30 + 60 * i) * Math.PI) / 180
     const r = CORE_R - 0.7
@@ -155,14 +149,11 @@ function buildCore() {
     const z = CZ + r * Math.sin(a)
     const pil = engine.addEntity()
     Transform.create(pil, { parent: g, position: Vector3.create(x, 2.6, z), scale: Vector3.create(0.55, 5.2, 0.55) })
-    MeshRenderer.setCylinder(pil, 0.42, 0.5)
-    MeshCollider.setCylinder(pil, 0.42, 0.5, ColliderLayer.CL_PHYSICS)
-    mat(pil, [0.1, 0.04, 0.06], [1, 0.35, 0.1], 0.2, 0.6, 0.4)
+    GltfContainer.create(pil, { src: W + 'core_pillar.glb', visibleMeshesCollisionMask: ColliderLayer.CL_PHYSICS, invisibleMeshesCollisionMask: 0 })
     const cap = engine.addEntity()
     Transform.create(cap, { parent: g, position: Vector3.create(x, 5.55, z), scale: Vector3.create(0.5, 0.8, 0.5) })
-    MeshRenderer.setSphere(cap)
+    GltfContainer.create(cap, { src: W + 'core_flame.glb', visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
     Name.create(cap, { value: `CoreFlame_${i}` })
-    mat(cap, [1, 0.7, 0.2], [1, 0.6, 0.15], 5, 0, 1)
   }
 }
 
