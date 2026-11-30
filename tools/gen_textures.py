@@ -64,9 +64,9 @@ def make_sky(W=2048, H=1024):
     lat = (0.5 - (ys + 0.5) / H) * 180.0  # degrees, +90 zenith
     u = (xs + 0.5) / W
     img = gradient(lat, [
-        (90, (8, 3, 30)), (62, (30, 8, 62)), (42, (96, 14, 74)), (26, (170, 26, 56)),
-        (14, (240, 66, 30)), (6, (255, 132, 40)), (1, (255, 196, 84)), (0, (255, 214, 120)),
-        (-4, (150, 50, 40)), (-12, (50, 14, 26)), (-90, (14, 4, 14)),
+        (90, (6, 8, 44)), (62, (18, 24, 92)), (42, (58, 40, 132)), (26, (128, 56, 150)),
+        (14, (214, 86, 120)), (6, (255, 156, 80)), (1, (255, 212, 134)), (0, (255, 226, 156)),
+        (-4, (110, 64, 100)), (-12, (30, 22, 56)), (-90, (10, 8, 26)),
     ])
     img = np.broadcast_to(img, (H, W, 3)).copy()
 
@@ -79,8 +79,8 @@ def make_sky(W=2048, H=1024):
     cl = (cl - cl.min()) / (cl.max() - cl.min())
     band = np.clip(1 - np.abs(lat - 22) / 30.0, 0, 1)   # clouds concentrate low in the sky
     cmask = np.clip((cl - 0.52) * 3.2, 0, 1) * band
-    dark = np.array([46, 8, 40])
-    hot = np.array([255, 120, 40])
+    dark = np.array([40, 26, 84])
+    hot = np.array([255, 150, 100])
     img = img * (1 - cmask[..., None] * 0.7) + dark * cmask[..., None] * 0.7
     rim = np.clip((cl - 0.5) * 6, 0, 1) * np.clip(1 - np.clip((cl - 0.62) * 8, 0, 1), 0, 1) * band
     img += hot * rim[..., None] * 0.35
@@ -192,24 +192,25 @@ def make_floor():
     n = rng.normal(0, 1, (S // 8, S // 8))
     n = np.array(Image.fromarray(((n - n.min()) / (n.max() - n.min()) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC)) / 255.0
     base = np.zeros((S, S, 3))
-    base[..., 0] = 26 + 22 * n
-    base[..., 1] = 12 + 9 * n
-    base[..., 2] = 24 + 14 * n
+    base[..., 0] = 40 + 20 * n
+    base[..., 1] = 40 + 20 * n
+    base[..., 2] = 58 + 24 * n
 
     # corridor tint per band
     bands = [L.WALL_R[0] + 0.5, *L.WALL_R[1:]]
-    tints = [(60, 14, 16), (74, 22, 14), (82, 36, 14), (86, 54, 16), (90, 70, 24), (100, 84, 36)]
+    tints = [(86, 28, 40), (100, 66, 26), (28, 90, 56), (24, 78, 104), (70, 44, 120), (110, 38, 98)]
+    EC = [(255, 90, 100), (255, 175, 60), (80, 235, 140), (70, 205, 255), (165, 125, 255), (255, 100, 210)]
     for k in range(5):
         inner = L.WALL_R[k + 1] + L.WALL_T / 2
         outer = L.WALL_R[k] - L.WALL_T / 2
         m = ((r > inner) & (r < outer))[..., None]
-        base = np.where(m, base * 0.55 + np.array(tints[k + 1]) * 0.8, base)
+        base = np.where(m, base * 0.5 + np.array(tints[k + 1]) * 1.0, base)
     m = ((r > L.WALL_R[0] + L.WALL_T / 2) & (r < L.YARD_OUT + 4))[..., None]
-    base = np.where(m, base * 0.55 + np.array(tints[0]) * 0.8, base)
+    base = np.where(m, base * 0.5 + np.array(tints[0]) * 1.0, base)
     core = (r < L.CORE_R)[..., None]
-    base = np.where(core, base * 0.4 + np.array([70, 30, 12]) * 0.9 + 18 * np.sin(r[..., None] * 3.0), base)
+    base = np.where(core, base * 0.5 + np.array([96, 76, 30]) * 0.9 + 18 * np.sin(r[..., None] * 3.0), base)
     # outside the arena: darker ash
-    base = np.where((r > L.YARD_OUT + 4)[..., None], base * 0.45, base)
+    base = np.where((r > L.YARD_OUT + 4)[..., None], base * 0.6, base)
 
     # radial cracks / spoke seams
     seam = (np.abs(np.sin(th * 12)) < 0.012) & (r > 3)
@@ -223,15 +224,15 @@ def make_floor():
 
     # wall footprints + glowing guide rings
     for k, rw in enumerate(L.WALL_R):
-        for dd, w, col in [(-L.WALL_T / 2, 6, ember), (L.WALL_T / 2, 6, ember)]:
+        for dd, w, col in [(-L.WALL_T / 2, 6, EC[min(k, 5)]), (L.WALL_T / 2, 6, EC[min(k, 5)])]:
             ring(de, rw + dd, col, w)
         ring(da, rw, (8, 3, 10, 255), int(L.WALL_T * PX))
         # corridor centre line
         if k < 5:
             mid = (L.WALL_R[k] + L.WALL_R[k + 1]) / 2
-            ring(de, mid, (120, 40, 20), 3)
+            ring(de, mid, tuple(int(c * 0.5) for c in EC[k + 1]), 3)
     ring(de, L.CORE_R, gold, 10)
-    ring(de, L.YARD_OUT, crimson, 8)
+    ring(de, L.YARD_OUT, EC[0], 8)
 
     # letters on every corridor floor: English / Devanagari alternating, around the ring
     letters = [chr(65 + i) for i in range(26)]
@@ -240,12 +241,12 @@ def make_floor():
         mid = (L.WALL_R[k] + L.WALL_R[k + 1]) / 2
         count = int(2 * math.pi * mid / 1.7)
         seq = [(letters[i % 26], False) if i % 2 == 0 else (devas[(i // 2 + k * 3) % 26], True) for i in range(count)]
-        text_on_circle(emi, seq, mid, LAT_TTF, DEVA_TTF, (255, 120 + 18 * k, 50 + 22 * k, 255), 40)
-        text_on_circle(alb, seq, mid, LAT_TTF, DEVA_TTF, (150, 70, 40, 255), 40)
+        text_on_circle(emi, seq, mid, LAT_TTF, DEVA_TTF, EC[k + 1] + (255,), 40)
+        text_on_circle(alb, seq, mid, LAT_TTF, DEVA_TTF, tuple(int(c * 0.55) for c in EC[k + 1]) + (255,), 40)
     ymid = (L.WALL_R[0] + L.YARD_OUT) / 2 + 0.6
     count = int(2 * math.pi * ymid / 2.1)
     seq = [(letters[i % 26], False) if i % 2 == 0 else (devas[(i // 2) % 26], True) for i in range(count)]
-    text_on_circle(emi, seq, ymid, LAT_TTF, DEVA_TTF, (255, 70, 60, 255), 46)
+    text_on_circle(emi, seq, ymid, LAT_TTF, DEVA_TTF, EC[0] + (255,), 46)
 
     # core: lotus + interlocked triangles (yantra) + OM
     cx, cy = to_px(L.CX, L.CZ)

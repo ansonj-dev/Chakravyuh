@@ -1,4 +1,4 @@
-export type Phase = 'title' | 'fight' | 'boss' | 'victory'
+export type Phase = 'title' | 'tutorial' | 'fight' | 'boss' | 'victory'
 
 export const S = {
   phase: 'title' as Phase,
@@ -22,7 +22,7 @@ export const S = {
   toast: '',
   toastSub: '',
   toastT: 0,
-  lastHit: { name: '', title: '', hp: 0, max: 1, t: 0 },
+  lastHit: { name: '', title: '', letter: '', hp: 0, max: 1, t: 0 },
   bossActive: false,
   bossHp: 0,
   bossMax: 1,
@@ -31,7 +31,38 @@ export const S = {
   safeRadius: 99,
   respawn: { x: 40, z: 4, tx: 40, tz: 20 },
   gameOver: false,
-  helpT: 0
+  helpT: 0,
+  // ---- progression ----
+  score: 0,
+  xp: 0,
+  level: 1,
+  xpNeed: 110,
+  combo: 0,
+  comboT: 0,
+  bestCombo: 0,
+  kills: 0,
+  ringHit: false, // took damage during the current ring
+  perfectRings: 0,
+  floaters: [] as Array<{ text: string; t: number; col: number }>,
+  // timed power-ups (seconds left)
+  vajra: 0,
+  kavacha: 0,
+  surya: 0,
+  // boons
+  boons: [] as string[],
+  boonOpen: false,
+  boonChoices: [] as string[],
+  // menus / tutorial
+  tutPage: 0,
+  boardOpen: false,
+  hard: false, // Kaal Mode (new game+)
+  reinforced: false,
+  // end of run
+  finalScore: 0,
+  rankLetter: '',
+  rankTitle: '',
+  bonus: { time: 0, hp: 0, flawless: 0, combo: 0, perfect: 0, falls: 0 },
+  newBest: false
 }
 
 export function toast(title: string, sub = '', secs = 3) {

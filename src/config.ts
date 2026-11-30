@@ -1,6 +1,6 @@
 import { RGB } from './util'
 
-export type Kind = 'charger' | 'spitter' | 'slammer'
+export type Kind = 'charger' | 'spitter' | 'slammer' | 'dummy'
 export type Body = 'humanoid' | 'serpent' | 'beast' | 'bird' | 'giant'
 
 export interface MonDef {
@@ -21,6 +21,7 @@ export interface MonDef {
   mane?: boolean
   splits?: boolean
   mini?: boolean
+  dummy?: boolean
   /** Blender model letter (assets/Models/monsters/<model>/); defaults to letter */
   model?: string
 }
@@ -95,6 +96,29 @@ export const PLAYER = {
 export const BOSS = {
   name: 'Kaalchakra',
   title: 'Z · ॐ — Lord of the Time-Wheel',
-  hp: 80,
+  hp: 240,
   radius: 3.2
+}
+
+// ---- difficulty per ring (index 0-5) ----------------------------------------------------
+export const DIFF = {
+  hp: [1.6, 2.1, 2.7, 3.3, 4.0, 4.8],
+  speed: [1.0, 1.08, 1.16, 1.24, 1.32, 1.4],
+  cd: [1.0, 0.92, 0.84, 0.76, 0.68, 0.6], // attack-cooldown multiplier
+  wind: [1.0, 0.95, 0.9, 0.85, 0.8, 0.74], // telegraph time multiplier
+  dmg: [1, 1, 1, 2, 2, 2],
+  fan: [1, 1, 3, 3, 5, 5], // spitter volley width
+  dash: [11, 12, 13, 14, 15, 16]
+}
+export const HARD = { hp: 1.7, speed: 1.15, cd: 0.85 }
+
+// harmless sparring partner for the tutorial
+export const DUMMY: MonDef = {
+  letter: '*', name: 'Training Dhenuka', title: 'Practice Target', body: 'beast', kind: 'dummy', hp: 6, speed: 0, scale: 1.0,
+  color: [0.45, 0.35, 0.28], accent: [1, 0.85, 0.3], eyes: 2, mini: true, dummy: true, model: 'D'
+}
+// reinforcements that burst out of the walls mid-fight
+export const PRETA: MonDef = {
+  letter: '*', name: 'Preta', title: 'Hungry Ghost', body: 'humanoid', kind: 'charger', hp: 3, speed: 5.2, scale: 0.85,
+  color: [0.3, 0.1, 0.4], accent: [0.9, 0.4, 1], eyes: 2, mini: true
 }

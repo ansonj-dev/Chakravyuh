@@ -24,3 +24,12 @@ A Aghasura, B Bakasura, C Chanda, D Dhenukasura, E Ekaaksha*, F Phenasura*, G Ga
 ## Notes / known limits
 - Built and type-checked, but not playtested inside a live Decentraland client. Letter-facing direction and difficulty may need small tuning (if letters read mirrored from outside, flip yaw by 180° in `tools/gen_scene.py`).
 - Audio is synthesised (see SOUNDS.md).
+
+## v2 update
+- Red fog fixed (density 0.35 -> 0.006, violet haze); new sky, rainbow ring floor, recoloured walls.
+- Score, XP/levels, combos, ranks (S/A/B/C), live leaderboard, 7-page tutorial, boons after each ring, pickups (Amrit, Vajra, Kavacha, Surya), Kaal Mode (harder NG+ keeping boons).
+- Guardians scale in HP/speed/damage per ring, enrage at low HP, reinforcements mid-fight.
+- Wall letters constantly animate (letters.ts). Fonts: Yatra One + Rajdhani.
+- Controls: click = Astra, E = Chakra Burst, F = Shankhnaad, 1/2/3 = menu and boon choices.
+- Leaderboard is live per session only. To persist, set LEADERBOARD_URL in src/leaderboard.ts and add the USE_FETCH permission to scene.json.
+- Difficulty is tunable in src/config.ts (DIFF, HARD).

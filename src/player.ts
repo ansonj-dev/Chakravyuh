@@ -5,6 +5,8 @@ import { sfx } from './audio'
 import { PLAYER } from './config'
 import { clearProjectiles } from './fx'
 import { S, toast } from './state'
+import { onPlayerHit, STAT } from './progress'
+import { burst } from './fx'
 
 export function playerPos(): Vector3 {
   const t = Transform.getOrNull(engine.PlayerEntity)
@@ -12,9 +14,17 @@ export function playerPos(): Vector3 {
 }
 
 export function hurtPlayer(dmg: number) {
-  if (S.invuln > 0 || S.phase === 'victory' || S.phase === 'title') return
+  if (S.invuln > 0 || S.phase === 'victory' || S.phase === 'title' || S.phase === 'tutorial') return
+  if (S.kavacha > 0) {
+    S.invuln = 0.35
+    sfx('sfx_close', 0.6, 1.6)
+    const pp = playerPos()
+    burst('gate', pp.x, 1.2, pp.z, [0.3, 1, 0.65])
+    return
+  }
   S.hp -= dmg
-  S.invuln = PLAYER.invuln
+  onPlayerHit()
+  S.invuln = STAT.invuln
   S.hurtFlash = 0.55
   sfx('sfx_hurt', 0.8)
   if (S.hp <= 0) fall()
@@ -27,6 +37,7 @@ export function healPlayer(n: number) {
 
 function fall() {
   S.deaths++
+  S.score = Math.max(0, S.score - 250)
   S.hp = S.maxHp
   S.invuln = 2.5
   S.hurtFlash = 1

@@ -8,13 +8,15 @@ import {
   InputAction,
   MeshCollider,
   pointerEventsSystem,
+  TextShape,
   Transform
 } from '@dcl/sdk/ecs'
-import { Quaternion, Vector3 } from '@dcl/sdk/math'
+import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { sfx } from './audio'
 import { tryAstra } from './combat'
-import { BIJA, MonDef } from './config'
-import { burst, dropAmrit, fireProj, ringFx } from './fx'
+import { BIJA, DIFF, HARD, MonDef } from './config'
+import { burst, dropPickup, fireProj, ringFx } from './fx'
+import { astraDamage, onKill, rollDrop, STAT } from './progress'
 import { CX, CZ, GROUP_BOUNDS } from './generated/layout'
 import { MODELS } from './generated/models'
 import { hurtPlayer, playerPos } from './player'
@@ -55,6 +57,8 @@ export interface Monster {
   height: number
   moving: boolean
   scaleBase: number
+  ring: number
+  enraged: boolean
 }
 
 export const monsters: Monster[] = []
@@ -253,9 +257,13 @@ export function spawnMonster(def: MonDef, x: number, z: number, group: number): 
   Transform.create(root, { position: Vector3.create(x, -1.2, z), scale: Vector3.create(0.01, 0.01, 0.01) })
   const m: Monster = {
     def, root, hit: engine.addEntity(), barRoot: engine.addEntity(), barFg: engine.addEntity(), nameLbl: engine.addEntity(),
-    tele: root, hp: def.hp, max: def.hp, x, z, yaw: 0, state: 'spawn', t: 0, cd: 1.2 + Math.random(),
+    tele: root, hp: 1, max: 1, x, z, yaw: 0, state: 'spawn', t: 0, cd: 1.2 + Math.random(),
     stun: 0, pop: 0, dashDx: 0, dashDz: 1, dashHit: false, windT: 0, rmin, rmax, group, anim: [], ph: Math.random() * 6,
-    height: 3, moving: false, scaleBase: def.scale
+    height: 3, moving: false, scaleBase: def.scale, ring: Math.min(5, Math.max(0, group)), enraged: false
+  }
+  {
+    const hm = (def.dummy ? 1 : DIFF.hp[m.ring]) * (S.hard && !def.dummy ? HARD.hp : 1) * (def.mini && !def.dummy ? 0.6 : 1)
+    m.hp = m.max = Math.max(1, Math.ceil(def.hp * hm))
   }
   const key = modelKey(def)
   if (key) buildModel(m, key)
@@ -275,7 +283,7 @@ export function spawnMonster(def: MonDef, x: number, z: number, group: number): 
   MeshCollider.setBox(m.hit, ColliderLayer.CL_POINTER)
   pointerEventsSystem.onPointerDown(
     { entity: m.hit, opts: { button: InputAction.IA_POINTER, maxDistance: 34, hoverText: def.name } },
-    () => tryAstra(m.x, m.height * def.scale * 0.5, m.z, () => damageMonster(m, 1))
+    () => tryAstra(m.x, m.height * def.scale * 0.5, m.z, () => hitMonster(m, astraDamage()))
   )
 
   // telegraph (world-space, shown while winding up)
@@ -311,15 +319,39 @@ export function spawnMonster(def: MonDef, x: number, z: number, group: number): 
 // =======================================================================================
 // Damage / death
 // =======================================================================================
+/** player's Astra hit: damage + optional chain arc to a second foe */
+function hitMonster(m: Monster, dmg: number) {
+  damageMonster(m, dmg)
+  if (STAT.chain > 0) {
+    let best: Monster | undefined
+    let bd = 8
+    for (const o of monsters) {
+      if (o === m || o.state === 'dead' || o.state === 'spawn') continue
+      const d = Math.hypot(o.x - m.x, o.z - m.z)
+      if (d < bd) { bd = d; best = o }
+    }
+    if (best) {
+      burst('hit', best.x, best.height * best.def.scale * 0.5, best.z, [0.6, 0.8, 1])
+      damageMonster(best, dmg * STAT.chain)
+    }
+  }
+}
+
 export function damageMonster(m: Monster, dmg: number) {
   if (m.state === 'dead' || m.state === 'spawn') return
   m.hp -= dmg
   m.pop = 0.14
   burst('hit', m.x, m.height * m.def.scale * 0.55, m.z, m.def.accent)
   sfx('sfx_hit', 0.6, 0.9 + Math.random() * 0.25)
-  S.lastHit = { name: m.def.name, title: m.def.title, hp: Math.max(0, m.hp), max: m.max, t: 3 }
+  S.lastHit = { name: m.def.name, title: m.def.title, letter: m.def.dummy ? '' : m.def.mini ? '' : m.def.letter, hp: Math.max(0, m.hp), max: m.max, t: 3 }
   Transform.getMutable(m.barFg).scale.x = BAR_W * clamp(m.hp / m.max, 0.001, 1)
   Transform.getMutable(m.barFg).position.x = -(BAR_W * (1 - clamp(m.hp / m.max, 0, 1))) / 2
+  if (!m.enraged && m.hp > 0 && m.hp < m.max * 0.5 && !m.def.dummy && !m.def.mini) {
+    m.enraged = true
+    burst('spawn', m.x, 1, m.z, [1, 0.2, 0.1])
+    sfx('sfx_roar', 0.4, 1.3)
+    TextShape.getMutableOrNull(m.nameLbl)!.textColor = Color4.create(1, 0.25, 0.2, 1)
+  }
   if (m.hp <= 0) kill(m)
 }
 
@@ -328,11 +360,12 @@ function kill(m: Monster) {
   m.t = 0
   Transform.getMutable(m.tele).scale = Vector3.Zero()
   pointerEventsSystem.removeOnPointerDown(m.hit)
-  S.groupAlive--
+  if (!m.def.dummy) S.groupAlive--
   if (!m.def.mini) {
     S.killed[m.def.letter] = true
     S.killedCount++
   }
+  if (!m.def.dummy) onKill(m.def.dummy ? 0 : m.def.mini ? Math.max(1, m.def.hp * 0.5) : m.def.hp, m.ring)
   sfx('sfx_death', 0.75, 0.9 + Math.random() * 0.2)
   burst('death', m.x, m.height * m.def.scale * 0.5, m.z, m.def.accent)
   if (m.def.splits) {
@@ -344,8 +377,7 @@ function kill(m: Monster) {
       S.groupAlive++
     }
   }
-  const chance = S.hp < S.maxHp * 0.7 ? 0.7 : 0.3
-  if (!m.def.mini && Math.random() < chance) dropAmrit(m.x, m.z)
+  if (!m.def.mini) rollDrop(m.x, m.z, dropPickup)
 }
 
 export function livingMonsters(): Monster[] {
@@ -479,18 +511,24 @@ export function updateMonsters(dt: number, time: number) {
     } else if (m.stun > 0) {
       m.stun -= dt
     } else if (m.state === 'idle') {
-      m.cd -= dt
-      const spd = def.speed
-      if (def.kind === 'charger') {
+      const rg = m.ring
+      const hard = S.hard
+      const rage = m.enraged
+      m.cd -= dt * (rage ? 1.3 : 1) * (hard ? 1 / HARD.cd : 1) / DIFF.cd[rg]
+      const spd = def.speed * DIFF.speed[rg] * (hard ? HARD.speed : 1) * (rage ? 1.22 : 1)
+      const wm = DIFF.wind[rg]
+      if (def.kind === 'dummy') {
+        /* stands still and takes it */
+      } else if (def.kind === 'charger') {
         if (dist > 2.2) steer(m, p.x, p.z, spd, dt)
-        if (m.cd <= 0 && dist < 8 && S.phase !== 'title') beginWind(m, dx, dz, dist, 0.55)
+        if (m.cd <= 0 && dist < 9 && S.phase !== 'title') beginWind(m, dx, dz, dist, 0.55 * wm)
       } else if (def.kind === 'spitter') {
         if (dist > 10) steer(m, p.x, p.z, spd, dt)
         else if (dist < 5.5) steer(m, p.x, p.z, spd * 0.8, dt, true)
-        if (m.cd <= 0 && dist < 17) beginWind(m, dx, dz, dist, 0.65)
+        if (m.cd <= 0 && dist < 18) beginWind(m, dx, dz, dist, 0.65 * wm)
       } else {
         if (dist > 2.4) steer(m, p.x, p.z, spd, dt)
-        if (m.cd <= 0 && dist < 3.6) beginWind(m, dx, dz, dist, 0.95)
+        if (m.cd <= 0 && dist < 4.0) beginWind(m, dx, dz, dist, 0.95 * wm)
       }
     } else if (m.state === 'wind') {
       setTele(m, p.x, p.z)
@@ -504,38 +542,57 @@ export function updateMonsters(dt: number, time: number) {
           m.t = 0
           m.dashHit = false
         } else if (def.kind === 'spitter') {
-          const n = m.group >= 3 ? 2 : 1
+          const rg = m.ring
+          const n = DIFF.fan[rg] + (m.enraged ? 2 : 0)
           const base = Math.atan2(dz, dx)
+          const sp = 7.5 + rg * 0.55
           for (let k = 0; k < n; k++) {
-            const a = base + (n === 1 ? 0 : (k === 0 ? -1 : 1) * 0.16)
-            fireProj(m.x + Math.cos(a) * 0.9, 1.15 * def.scale + 0.2, m.z + Math.sin(a) * 0.9, Math.cos(a), Math.sin(a), 7.5, 1, def.accent, 0.6, 3.5, m.rmin - 0.2, m.rmax + 0.2)
+            const a = base + (k - (n - 1) / 2) * 0.2
+            fireProj(m.x + Math.cos(a) * 0.9, 1.15 * def.scale + 0.2, m.z + Math.sin(a) * 0.9, Math.cos(a), Math.sin(a), sp, DIFF.dmg[rg], def.accent, 0.6, 3.6, m.rmin - 0.2, m.rmax + 0.2)
+          }
+          if (m.enraged && Math.random() < 0.45) {
+            for (let k = 0; k < 8; k++) {
+              const a = (k / 8) * TAU + Math.random() * 0.4
+              fireProj(m.x, 1.1, m.z, Math.cos(a), Math.sin(a), sp * 0.7, 1, [1, 0.3, 0.2], 0.5, 3, m.rmin - 0.2, m.rmax + 0.2)
+            }
           }
           sfx('sfx_enemy_shot', 0.5, 0.9 + Math.random() * 0.2)
           m.state = 'idle'
-          m.cd = 2.0 + Math.random() * 0.9
+          m.cd = 1.9 + Math.random() * 0.8
         } else {
-          const R = 2.7
-          if (dist < R + 0.3) hurtPlayer(2)
+          const rg = m.ring
+          const R = 2.7 + rg * 0.18
+          if (dist < R + 0.3) hurtPlayer(rg >= 3 ? 3 : 2)
           burst('slam', m.x, 0.3, m.z, def.accent)
           ringFx(m.x, 0.15, m.z, R * 2.2, 0.4, 500)
           sfx('sfx_slam', 0.7, 0.95 + Math.random() * 0.15)
+          if (rg >= 2) {
+            // rubble shards fly out after the slam
+            const k0 = Math.atan2(dz, dx)
+            const nShard = rg >= 4 ? 8 : 5
+            for (let k = 0; k < nShard; k++) {
+              const a = k0 + (k / nShard) * TAU
+              fireProj(m.x, 0.9, m.z, Math.cos(a), Math.sin(a), 8 + rg * 0.4, 1, [1, 0.6, 0.2], 0.5, 2.6, m.rmin - 0.2, m.rmax + 0.2)
+            }
+          }
           m.state = 'idle'
-          m.cd = 2.6 + Math.random() * 0.6
+          m.cd = 2.3 + Math.random() * 0.6
         }
       }
     } else if (m.state === 'dash') {
-      const sp = 11
+      const sp = DIFF.dash[m.ring] + (m.enraged ? 2 : 0)
       m.x += m.dashDx * sp * dt
       m.z += m.dashDz * sp * dt
       m.moving = true
       clampBand(m)
       if (!m.dashHit && Math.hypot(p.x - m.x, p.z - m.z) < 0.9 + 0.5 * def.scale) {
         m.dashHit = true
-        hurtPlayer(1)
+        hurtPlayer(DIFF.dmg[m.ring])
       }
       if (m.t >= 0.5) {
         m.state = 'idle'
-        m.cd = 1.6 + Math.random() * 1.0
+        m.cd = 1.5 + Math.random() * 0.9
+        if (m.ring >= 2 && Math.random() < 0.4 && dist < 9) m.cd = 0.25 // chained second charge
       }
     }
 

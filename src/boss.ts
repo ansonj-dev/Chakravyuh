@@ -12,6 +12,7 @@ import {
 } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { sfx } from './audio'
+import { addScore, astraDamage } from './progress'
 import { tryAstra } from './combat'
 import { BOSS, KAALDOOT } from './config'
 import { burst, clearProjectilesNear, fireProj, ringFx } from './fx'
@@ -104,7 +105,7 @@ export function spawnBoss() {
   MeshCollider.setBox(hit, ColliderLayer.CL_POINTER)
   pointerEventsSystem.onPointerDown(
     { entity: hit, opts: { button: InputAction.IA_POINTER, maxDistance: 40, hoverText: BOSS.name } },
-    () => tryAstra(CX, 3.8, CZ, () => damageBoss(1))
+    () => tryAstra(CX, 3.8, CZ, () => damageBoss(astraDamage()))
   )
   const nm = label(root, `Z · ${BOSS.name}`, [0, 8.4, 0], 4, [1, 0.85, 0.4])
   Billboard.createOrReplace(nm, { billboardMode: BillboardMode.BM_Y })
@@ -119,7 +120,7 @@ export function spawnBoss() {
   }
 
   boss = {
-    root, om, hit, chakras, arms, head, state: 'rise', t: 0, hp: BOSS.hp, stun: 0, pop: 0, orbit: 0,
+    root, om, hit, chakras, arms, head, state: 'rise', t: 0, hp: BOSS.hp * (S.hard ? 1.5 : 1), stun: 0, pop: 0, orbit: 0,
     spiralCd: 4, slamCd: 7, spiral: { on: false, t: 0, shots: 0, angle: 0, arms: 2, speed: 5.5, next: 0 },
     warnT: 0, summoned2: false, summoned3: false, boomT: 0, phase: 1, ringEnts: [], hurtTick: 0
   }
@@ -128,8 +129,8 @@ export function spawnBoss() {
     zones.push({ e, on: false, x: 0, z: 0, t: 0, dur: 1.4, r: 2.4 })
   }
   S.bossActive = true
-  S.bossHp = BOSS.hp
-  S.bossMax = BOSS.hp
+  S.bossHp = BOSS.hp * (S.hard ? 1.5 : 1)
+  S.bossMax = S.bossHp
   S.bossName = BOSS.name
   S.bossPhase = 1
   sfx('sfx_roar', 1)
@@ -139,9 +140,10 @@ export function spawnBoss() {
 export function damageBoss(dmg: number) {
   if (!boss || boss.state !== 'fight') return
   boss.hp = Math.max(0, boss.hp - dmg)
+  addScore(8)
   boss.pop = 0.1
   S.bossHp = boss.hp
-  S.lastHit = { name: BOSS.name, title: BOSS.title, hp: boss.hp, max: BOSS.hp, t: 3 }
+  S.lastHit = { name: BOSS.name, title: BOSS.title, letter: 'Z', hp: boss.hp, max: S.bossMax, t: 3 }
   burst('hit', CX + (Math.random() - 0.5) * 2.5, 3 + Math.random() * 3, CZ + (Math.random() - 0.5) * 2.5)
   sfx('sfx_hit', 0.55, 0.7 + Math.random() * 0.2)
   if (boss.hp <= 0) {
@@ -250,7 +252,7 @@ export function updateBoss(dt: number, time: number) {
 
   // ---- phases ------------------------------------------------------------------------
   if (b.state === 'fight') {
-    const ratio = b.hp / BOSS.hp
+    const ratio = b.hp / S.bossMax
     const ph = ratio > 0.66 ? 1 : ratio > 0.33 ? 2 : 3
     if (ph !== b.phase) {
       b.phase = ph

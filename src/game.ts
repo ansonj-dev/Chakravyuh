@@ -1,12 +1,14 @@
-import { engine, InputAction, inputSystem, PointerEventType, Transform, Entity } from '@dcl/sdk/ecs'
+import { engine, Entity, GltfContainer, InputAction, inputSystem, PointerEventType, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { playMusic, sfx, stopMusic } from './audio'
 import { bindBossDefeated, bossAreaDamage, clearBoss, spawnBoss, stunBoss, updateBoss } from './boss'
-import { MON_BY_LETTER, PLAYER, RING_NAMES, RING_TITLES } from './config'
+import { DUMMY, MON_BY_LETTER, PRETA, RING_NAMES, RING_TITLES } from './config'
 import { burst, clearProjectiles, clearProjectilesNear, ringFx } from './fx'
-import { CORE_R, CX, CZ, GATES, GROUPS, GROUP_BOUNDS, WALL_R } from './generated/layout'
-import { areaDamage, clearMonsters, spawnMonster, stunAll, updateMonsters } from './monsters'
+import { CORE_R, CX, CZ, GATES, GROUPS, GROUP_BOUNDS } from './generated/layout'
+import { initLeaderboard, submitScore } from './leaderboard'
+import { areaDamage, clearMonsters, livingMonsters, spawnMonster, stunAll, updateMonsters } from './monsters'
 import { playerPos, teleportTo } from './player'
+import { addScore, finishRun, floater, pickBoon, resetStats, rollBoons, STAT, tickProgress } from './progress'
 import { S, toast } from './state'
 import { clamp, TAU } from './util'
 
@@ -16,7 +18,10 @@ for (let i = 0; i < 6; i++) seals.push({ baseY: 0, open: 0, target: 0 })
 const cleared: boolean[] = [false, false, false, false, false, false]
 const spawned: boolean[] = [false, false, false, false, false, false]
 let clock = 0
-let introDone = false
+let dummyT = 0
+let fireworkT = 0
+let trophy: Entity | undefined
+let trophyOm: Entity | undefined
 
 interface Spin { name: string; e?: Entity; base?: Quaternion; baseScale?: Vector3; speed: number; kind: 'spin' | 'flame' }
 const ambient: Spin[] = [
@@ -37,10 +42,7 @@ function findSeal(i: number) {
   }
   return s
 }
-
-function setSeal(i: number, open: boolean) {
-  seals[i].target = open ? 1 : 0
-}
+const setSeal = (i: number, open: boolean) => (seals[i].target = open ? 1 : 0)
 
 function respawnFor(g: number) {
   if (g <= 0) {
@@ -55,9 +57,101 @@ function respawnFor(g: number) {
   S.respawn = { x: gt.x + (dx / d) * k, z: gt.z + (dz / d) * k, tx: CX, tz: CZ }
 }
 
+// -----------------------------------------------------------------------------------------
+// Menus / flow  (all exported functions are also wired to UI buttons)
+// -----------------------------------------------------------------------------------------
+export function resetGame(keepBuild = false, hard = false) {
+  clearMonsters()
+  clearBoss()
+  clearProjectiles()
+  for (let i = 0; i < 6; i++) {
+    cleared[i] = false
+    spawned[i] = false
+    seals[i].target = 0
+  }
+  if (trophy) { engine.removeEntity(trophy); trophy = undefined }
+  if (trophyOm) { engine.removeEntity(trophyOm); trophyOm = undefined }
+  S.hard = hard
+  S.phase = 'title'
+  S.introT = 0
+  S.group = -1
+  S.invuln = 0
+  S.killed = {}
+  S.killedCount = 0
+  S.groupAlive = 0
+  S.groupTotal = 0
+  S.timerOn = false
+  S.time = 0
+  S.finalTime = 0
+  S.deaths = 0
+  S.bossActive = false
+  S.safeRadius = 99
+  S.gameOver = false
+  S.astraCd = S.burstCd = S.conchCd = 0
+  S.boardOpen = false
+  S.tutPage = 0
+  resetStats(keepBuild)
+  respawnFor(0)
+  playMusic('music_main', 0.4)
+  teleportTo(40, 4, 40, 20)
+}
+
+export const TUT_PAGES = 7
+
+export function openTutorial() {
+  if (S.phase !== 'title') return
+  S.phase = 'tutorial'
+  S.tutPage = 0
+  S.boardOpen = false
+  dummyT = 0.2
+  sfx('sfx_ui', 0.7)
+}
+
+export function tutNext() {
+  if (S.phase !== 'tutorial') return
+  sfx('sfx_ui', 0.7)
+  if (S.tutPage >= TUT_PAGES - 1) startBattle()
+  else S.tutPage++
+}
+
+export function tutBack() {
+  if (S.phase !== 'tutorial') return
+  sfx('sfx_ui', 0.7)
+  if (S.tutPage <= 0) {
+    clearMonsters()
+    S.phase = 'title'
+  } else S.tutPage--
+}
+
+export function toggleBoard() {
+  S.boardOpen = !S.boardOpen
+  sfx('sfx_ui', 0.7)
+}
+
+export function startBattle() {
+  if (S.phase !== 'title' && S.phase !== 'tutorial') return
+  clearMonsters()
+  clearProjectiles()
+  S.boardOpen = false
+  S.phase = 'fight'
+  S.timerOn = true
+  S.helpT = 12
+  S.time = 0
+  S.hp = S.maxHp
+  teleportTo(40, 4, 40, 20)
+  sfx('sfx_roar', 0.5, 1.2)
+  spawnGroup(0)
+}
+
+export const playAgain = () => resetGame(false, false)
+export const kaalMode = () => resetGame(true, true)
+export const chooseBoon = (i: number) => pickBoon(i)
+
 function spawnGroup(g: number) {
   spawned[g] = true
   S.group = g
+  S.reinforced = false
+  S.ringHit = false
   const letters = GROUPS[g]
   const [rmin, rmax] = GROUP_BOUNDS[g]
   const p = playerPos()
@@ -66,7 +160,7 @@ function spawnGroup(g: number) {
   S.groupTotal = letters.length
   letters.forEach((L, i) => {
     let a = off + (i / letters.length) * TAU
-    let r = (rmin + rmax) / 2 + (Math.random() - 0.5) * (rmax - rmin) * 0.5
+    const r = (rmin + rmax) / 2 + (Math.random() - 0.5) * (rmax - rmin) * 0.5
     let x = CX + Math.cos(a) * r
     let z = CZ + Math.sin(a) * r
     if (Math.hypot(x - p.x, z - p.z) < 7) {
@@ -81,49 +175,26 @@ function spawnGroup(g: number) {
   toast(`RING ${RING_NAMES[g]} — ${RING_TITLES[g]}`, `Defeat ${letters.length} guardians to break the seal`, 3.2)
 }
 
-export function resetGame() {
-  clearMonsters()
-  clearBoss()
-  clearProjectiles()
-  for (let i = 0; i < 6; i++) {
-    cleared[i] = false
-    spawned[i] = false
-    seals[i].target = 0
+function reinforce(g: number) {
+  S.reinforced = true
+  const [rmin, rmax] = GROUP_BOUNDS[g]
+  const p = playerPos()
+  const n = g >= 3 ? 3 : 2
+  const base = Math.atan2(p.z - CZ, p.x - CX) + Math.PI
+  for (let i = 0; i < n; i++) {
+    const a = base + (i - (n - 1) / 2) * 0.35
+    const r = (rmin + rmax) / 2
+    spawnMonster(PRETA, CX + Math.cos(a) * r, CZ + Math.sin(a) * r, g)
+    S.groupAlive++
   }
-  S.phase = 'title'
-  S.introT = 0
-  S.group = -1
-  S.hp = S.maxHp
-  S.invuln = 0
-  S.killed = {}
-  S.killedCount = 0
-  S.groupAlive = 0
-  S.groupTotal = 0
-  S.timerOn = false
-  S.time = 0
-  S.finalTime = 0
-  S.deaths = 0
-  S.bossActive = false
-  S.safeRadius = 99
-  S.gameOver = false
-  S.astraCd = S.burstCd = S.conchCd = 0
-  respawnFor(0)
-  introDone = false
-  playMusic('music_main', 0.4)
-  teleportTo(40, 4, 40, 20)
-}
-
-function startFight() {
-  introDone = true
-  S.phase = 'fight'
-  S.timerOn = true
-  S.helpT = 12
-  spawnGroup(0)
+  sfx('sfx_roar', 0.5, 1.5)
+  toast('REINFORCEMENTS!', 'Hungry ghosts pour through the walls', 2.4)
 }
 
 function enterBoss() {
   S.phase = 'boss'
   S.group = 6
+  S.ringHit = false
   setSeal(5, false)
   respawnFor(6)
   clearProjectiles()
@@ -139,33 +210,68 @@ bindBossDefeated(() => {
   S.finalTime = S.time
   S.killed['Z'] = true
   S.killedCount++
+  addScore(5000)
   clearMonsters()
   clearProjectiles()
   stopMusic()
   sfx('sfx_victory', 0.9)
   for (let i = 0; i < 6; i++) setSeal(i, true)
+  finishRun()
+  submitScore()
+  // the reward: a golden Sudarshan Chakra + Om that hover over the core
+  trophy = engine.addEntity()
+  Transform.create(trophy, { position: Vector3.create(CX, 3.6, CZ), scale: Vector3.create(3.2, 3.2, 3.2) })
+  GltfContainer.create(trophy, { src: 'assets/Models/glyphs/chakra.glb', visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
+  trophyOm = engine.addEntity()
+  Transform.create(trophyOm, { position: Vector3.create(CX, 3.6, CZ), scale: Vector3.create(1.5, 1.5, 1.5) })
+  GltfContainer.create(trophyOm, { src: 'assets/Models/glyphs/de_Z.glb', visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
+  fireworkT = 12
   toast('CHAKRAVYUH CONQUERED', 'Time itself bows to you.', 6)
 })
 
+// -----------------------------------------------------------------------------------------
 function useAbilities() {
-  if (S.phase !== 'fight' && S.phase !== 'boss') return
+  if (S.phase !== 'fight' && S.phase !== 'boss' && S.phase !== 'tutorial') return
   const p = playerPos()
   if (inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN) && S.burstCd <= 0) {
-    S.burstCd = PLAYER.burstCd
-    areaDamage(p.x, p.z, PLAYER.burstRadius, PLAYER.burstDmg)
-    bossAreaDamage(p.x, p.z, PLAYER.burstRadius, PLAYER.burstDmg)
-    clearProjectilesNear(p.x, p.z, PLAYER.burstRadius)
+    S.burstCd = 5 * STAT.burstCdMul
+    areaDamage(p.x, p.z, STAT.burstRadius, STAT.burstDmg)
+    bossAreaDamage(p.x, p.z, STAT.burstRadius, STAT.burstDmg)
+    clearProjectilesNear(p.x, p.z, STAT.burstRadius)
     burst('burst', p.x, 1, p.z)
-    ringFx(p.x, 0.2, p.z, PLAYER.burstRadius * 2.2, 0.5, 900)
+    ringFx(p.x, 0.2, p.z, STAT.burstRadius * 2.2, 0.5, 900)
     sfx('sfx_burst', 0.9)
   }
   if (inputSystem.isTriggered(InputAction.IA_SECONDARY, PointerEventType.PET_DOWN) && S.conchCd <= 0) {
-    S.conchCd = PLAYER.conchCd
-    stunAll(p.x, p.z, PLAYER.conchRadius, PLAYER.conchStun)
-    if (Math.hypot(CX - p.x, CZ - p.z) < PLAYER.conchRadius + 3) stunBoss(PLAYER.conchStun)
-    clearProjectilesNear(p.x, p.z, PLAYER.conchRadius)
-    ringFx(p.x, 0.2, p.z, PLAYER.conchRadius * 2.2, 0.8, 200)
+    S.conchCd = 14 * STAT.conchCdMul
+    const R = 11
+    stunAll(p.x, p.z, R, STAT.conchStun)
+    if (Math.hypot(CX - p.x, CZ - p.z) < R + 3) stunBoss(STAT.conchStun)
+    clearProjectilesNear(p.x, p.z, R)
+    ringFx(p.x, 0.2, p.z, R * 2.2, 0.8, 200)
     sfx('sfx_conch', 1)
+  }
+}
+
+function useKeys() {
+  const k1 = inputSystem.isTriggered(InputAction.IA_ACTION_3, PointerEventType.PET_DOWN)
+  const k2 = inputSystem.isTriggered(InputAction.IA_ACTION_4, PointerEventType.PET_DOWN)
+  const k3 = inputSystem.isTriggered(InputAction.IA_ACTION_5, PointerEventType.PET_DOWN)
+  if (!k1 && !k2 && !k3) return
+  if (S.boonOpen && (S.phase === 'fight' || S.phase === 'boss')) return chooseBoon(k1 ? 0 : k2 ? 1 : 2)
+  if (S.phase === 'title') {
+    if (S.boardOpen) return k3 || k1 || k2 ? toggleBoard() : undefined
+    if (k1) startBattle()
+    else if (k2) openTutorial()
+    else if (k3) toggleBoard()
+  } else if (S.phase === 'tutorial') {
+    if (k1) tutNext()
+    else if (k2) tutBack()
+  } else if (S.phase === 'victory') {
+    if (S.boardOpen) return toggleBoard()
+    if (k1) playAgain()
+    else if (k2) kaalMode()
+    else if (k3) toggleBoard()
   }
 }
 
@@ -196,7 +302,6 @@ export function gameSystem(dt: number) {
   const p = playerPos()
   const pr = Math.hypot(p.x - CX, p.z - CZ)
 
-  // timers
   if (S.astraCd > 0) S.astraCd -= dt
   if (S.burstCd > 0) S.burstCd -= dt
   if (S.conchCd > 0) S.conchCd -= dt
@@ -206,31 +311,44 @@ export function gameSystem(dt: number) {
   if (S.lastHit.t > 0) S.lastHit.t -= dt
   if (S.helpT > 0) S.helpT -= dt
   if (S.timerOn) S.time += dt
+  if (S.phase === 'fight' || S.phase === 'boss') tickProgress(dt)
 
-  // title -> fight
-  if (S.phase === 'title') {
-    S.introT += dt
-    if (!introDone && S.introT > 5) startFight()
+  useKeys()
+
+  // tutorial sparring partner
+  if (S.phase === 'tutorial') {
+    if (!livingMonsters().some((m) => m.def.dummy)) {
+      dummyT -= dt
+      if (dummyT <= 0) {
+        spawnMonster(DUMMY, 47, 5, 0)
+        dummyT = 1.4
+      }
+    }
   }
 
   if (S.phase === 'fight') {
-    // spawn next ring when the player steps into its band
     for (let g = 1; g < 6; g++) {
       if (!spawned[g] && cleared[g - 1] && pr < GROUP_BOUNDS[g][1] + 0.3) spawnGroup(g)
     }
-    if (S.group >= 0 && S.group < 6 && spawned[S.group] && !cleared[S.group] && S.groupAlive <= 0) {
-      const g = S.group
+    const g = S.group
+    if (g >= 1 && g < 6 && spawned[g] && !cleared[g] && !S.reinforced && S.groupAlive > 0 && S.groupAlive * 2 <= S.groupTotal) reinforce(g)
+    if (g >= 0 && g < 6 && spawned[g] && !cleared[g] && S.groupAlive <= 0) {
       cleared[g] = true
       setSeal(g, true)
       burst('gate', GATES[g].x, 1.8, GATES[g].z)
       ringFx(GATES[g].x, 0.2, GATES[g].z, 10, 0.8, 300)
       sfx('sfx_gate', 1)
-      toast(g === 5 ? 'THE LAST SEAL BREAKS' : `SEAL ${g + 1} BREAKS`, g === 5 ? 'Enter the core... if you dare.' : 'The way inward is open.', 3)
+      if (!S.ringHit) {
+        S.perfectRings++
+        addScore(400)
+        floater('PERFECT RING  +400', 3)
+      }
+      toast(g === 5 ? 'THE LAST SEAL BREAKS' : `SEAL ${g + 1} BREAKS`, g === 5 ? 'Enter the core... if you dare.' : 'Claim a boon, then step through the gate.', 3)
+      rollBoons()
       respawnFor(g + 1)
       if (g === 5) respawnFor(6)
     }
     if (cleared[5] && pr < CORE_R - 1.0) enterBoss()
-    // keep respawn fresh as player advances into a spawned ring
     if (S.group > 0 && S.group < 6 && !cleared[S.group] && pr < GROUP_BOUNDS[S.group][1] - 0.5) respawnFor(S.group)
   }
 
@@ -238,7 +356,28 @@ export function gameSystem(dt: number) {
   updateMonsters(dt, clock)
   updateBoss(dt, clock)
 
-  // seal animation
+  // victory celebration
+  if (S.phase === 'victory') {
+    if (trophy) {
+      const t = Transform.getMutable(trophy)
+      t.rotation = Quaternion.fromEulerDegrees(0, 0, clock * 90)
+      t.position.y = 3.6 + Math.sin(clock * 2) * 0.3
+    }
+    if (trophyOm) {
+      const t = Transform.getMutable(trophyOm)
+      t.position.y = 3.6 + Math.sin(clock * 2) * 0.3
+      t.rotation = Quaternion.fromEulerDegrees(0, clock * 40, 0)
+    }
+    if (fireworkT > 0) {
+      fireworkT -= dt
+      if (Math.random() < dt * 3) {
+        const a = Math.random() * TAU
+        const r = Math.random() * 12
+        burst(Math.random() < 0.5 ? 'boom' : 'gate', CX + Math.cos(a) * r, 4 + Math.random() * 6, CZ + Math.sin(a) * r, [Math.random(), Math.random(), Math.random()].map((v) => 0.4 + v * 0.6) as [number, number, number])
+      }
+    }
+  }
+
   for (let i = 0; i < 6; i++) {
     const s = findSeal(i)
     if (!s.e) continue
@@ -249,11 +388,11 @@ export function gameSystem(dt: number) {
     }
   }
   ambientAnim(clock)
-  void WALL_R
 }
 
 export function initGame() {
   respawnFor(0)
+  initLeaderboard()
   playMusic('music_main', 0.4)
   engine.addSystem(gameSystem, 10, 'game')
 }

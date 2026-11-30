@@ -7,11 +7,12 @@ import {
   ParticleSystem,
   PBParticleSystem_BlendMode,
   PBParticleSystem_SimulationSpace,
-  Transform
+  Transform,
+  TextShape
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { CX, CZ } from './generated/layout'
-import { c3, c4, RGB, TAU } from './util'
+import { c3, c4, label, RGB, TAU } from './util'
 
 // ------------------------------------------------------------------------------------------
 // Burst particle pool (<= 6 emitters, small maxParticles so the whole scene stays under budget)
@@ -217,22 +218,30 @@ export function ringFx(x: number, y: number, z: number, maxScale: number, dur = 
 // ------------------------------------------------------------------------------------------
 // Pickups (Amrit drops)
 // ------------------------------------------------------------------------------------------
-interface Pickup { root: Entity; on: boolean; x: number; z: number; t: number }
+interface Pickup { root: Entity; on: boolean; x: number; z: number; t: number; kind: string; lbl: Entity }
 const pickups: Pickup[] = []
-let healFn: () => void = () => {}
-export const bindHeal = (fn: () => void) => (healFn = fn)
+let pickFn: (k: string) => void = () => {}
+export const bindPickup = (fn: (k: string) => void) => (pickFn = fn)
+const PICK_COL: { [k: string]: [number, number, number] } = {
+  amrit: [1, 0.45, 0.85], vajra: [1, 0.95, 0.3], kavacha: [0.3, 1, 0.65], surya: [1, 0.5, 0.2]
+}
 
-export function dropAmrit(x: number, z: number) {
+export function dropPickup(x: number, z: number, kind: string = 'amrit') {
   const p = pickups.find((q) => !q.on)
   if (!p) return
+  p.kind = kind
+  const tx = TextShape.getMutable(p.lbl)
+  tx.text = ({ amrit: 'AMRIT', vajra: 'VAJRA x2', kavacha: 'KAVACHA', surya: 'SURYA' } as { [k: string]: string })[kind] || kind
+  const c = PICK_COL[kind] || PICK_COL.amrit
+  Material.setPbrMaterial(p.root, { albedoColor: Color4.create(c[0], c[1], c[2], 1), emissiveColor: Color3.create(c[0], c[1], c[2]), emissiveIntensity: 5 })
   p.on = true
   p.x = x
   p.z = z
-  p.t = 16
+  p.t = 18
   const t = Transform.getMutable(p.root)
   t.position = Vector3.create(x, 1.0, z)
   t.scale = Vector3.create(0.55, 0.55, 0.55)
-  burst('heal', x, 0.8, z)
+  burst('heal', x, 0.8, z, PICK_COL[kind] || PICK_COL.amrit)
 }
 
 function updatePickups(dt: number, px: number, pz: number, time: number) {
@@ -249,7 +258,7 @@ function updatePickups(dt: number, px: number, pz: number, time: number) {
       p.on = false
       t.scale = Vector3.Zero()
       burst('heal', p.x, 1, p.z)
-      healFn()
+      pickFn(p.kind)
     }
   }
 }
@@ -309,7 +318,7 @@ export function initFx() {
     rings.push({ e, t: 99, dur: 0.5, max: 8, on: false, spin: 900 })
   }
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     const root = engine.addEntity()
     Transform.create(root, { position: Vector3.create(0, -60, 0), scale: Vector3.Zero() })
     MeshRenderer.setSphere(root)
@@ -318,7 +327,8 @@ export function initFx() {
     Transform.create(ring, { parent: root, scale: Vector3.create(1.8, 1.8, 1.8), rotation: Quaternion.fromEulerDegrees(90, 0, 0) })
     GltfContainer.create(ring, { src: 'assets/Models/glyphs/chakra.glb', visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
     // root scale is applied as a uniform 0.55 orb; "scale 0" marks it inactive
-    pickups.push({ root, on: false, x: 0, z: 0, t: 0 })
+    const lb = label(root, '', [0, 2.2, 0], 6, [1, 1, 1])
+    pickups.push({ root, on: false, x: 0, z: 0, t: 0, kind: 'amrit', lbl: lb })
   }
 
   createEmbers()
