@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { SEAL_DROP, sealRoots } from './arena'
 import { showArmoury, tryTakeNearby } from './armoury'
 import { animateLetters, clearMantra, clearOmKaal, letterKilled, playOmKaal, startMantra } from './letters'
-import { playMusic, playMusicLayer, sfx, stopMusic, stopMusicLayer } from './audio'
+import { playMusic, sfx, stopMusic } from './audio'
 import { bindBossDefeated, bossAreaDamage, clearBoss, spawnBoss, stunBoss, updateBoss } from './boss'
 import { DUMMY, MON_BY_LETTER, PRETA, RING_NAMES, RING_TITLES } from './config'
 import { burst, clearProjectiles, clearProjectilesNear, ringFx } from './fx'
@@ -106,8 +106,7 @@ export function resetGame(keepBuild = false, hard = false) {
   animateLetters()
   showArmoury(true)
   respawnFor(0)
-  playMusic('music_main', 0.35)
-  playMusicLayer('music_mantra', 0.3)
+  playMusic('music_dark', 0.4)
   sfx('sfx_mantra_open', 0.85)
   teleportTo(SPAWN.x, SPAWN.z, 40, 20)
 }
@@ -169,8 +168,8 @@ export const playAgain = () => resetGame(false, false)
 export const kaalMode = () => resetGame(true, true)
 export const chooseBoon = (i: number) => pickBoon(i)
 
-/** pick a background track per ring so the music evolves as you go deeper */
-const RING_MUSIC = ['music_main', 'music_dark', 'music_dark', 'music_epic', 'music_epic', 'music_main']
+/** pick a background track per ring — rotates through the 3 ElevenLabs tracks */
+const RING_MUSIC = ['music_dark', 'music_dark2', 'music_epic', 'music_dark', 'music_dark2', 'music_epic']
 
 function spawnGroup(g: number) {
   spawned[g] = true
@@ -227,7 +226,7 @@ function enterBoss() {
   setSeal(5, false)
   respawnFor(6)
   clearProjectiles()
-  stopMusicLayer()
+  stopMusic()
   playMusic('music_boss', 0.45)
   sfx('sfx_roar', 0.8, 0.8)
   toast('THE FINAL SEAL — Z · ॐ', 'The gates close behind you. Kaalchakra awakens!', 3.5)
@@ -431,7 +430,6 @@ export function gameSystem(dt: number) {
 export function initGame() {
   respawnFor(0)
   initLeaderboard()
-  playMusic('music_main', 0.35)
-  playMusicLayer('music_mantra', 0.3)
+  playMusic('music_dark', 0.4)
   engine.addSystem(gameSystem, 10, 'game')
 }
