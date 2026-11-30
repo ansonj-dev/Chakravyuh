@@ -175,7 +175,7 @@ function spawnGroup(g: number) {
   spawned[g] = true
   S.group = g
   // switch background music per ring (mantra layer keeps playing)
-  playMusic(RING_MUSIC[Math.min(g, 5)], 0.35)
+  playMusic(RING_MUSIC[Math.min(g, 5)], 0.08)
   S.reinforced = false
   S.ringHit = false
   const letters = GROUPS[g]
@@ -227,7 +227,7 @@ function enterBoss() {
   respawnFor(6)
   clearProjectiles()
   stopMusic()
-  playMusic('music_boss', 0.45)
+  playMusic('music_boss', 0.1)
   sfx('sfx_roar', 0.8, 0.8)
   toast('THE FINAL SEAL — Z · ॐ', 'The gates close behind you. Kaalchakra awakens!', 3.5)
   spawnBoss()
