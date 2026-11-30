@@ -15,10 +15,11 @@ import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { sfx } from './audio'
 import { tryAstra } from './combat'
 import { BIJA, DIFF, HARD, MonDef } from './config'
-import { burst, dropPickup, fireProj, ringFx } from './fx'
-import { astraDamage, onKill, rollDrop, STAT } from './progress'
-import { CX, CZ, GROUP_BOUNDS } from './generated/layout'
+import { astraBolt, burst, dropPickup, fireProj, ringFx } from './fx'
+import { astraDamage, currentWeapon, onKill, rollDrop, STAT } from './progress'
+import { CORE_R, CX, CZ, GROUP_BOUNDS } from './generated/layout'
 import { MODELS } from './generated/models'
+import { letterKilled } from './letters'
 import { hurtPlayer, playerPos } from './player'
 import { S } from './state'
 import { angDiff, clamp, label, pivot, prim, RGB, TAU, yawTo } from './util'
@@ -252,7 +253,7 @@ function dims(def: MonDef): [number, number, number] {
 // Spawning
 // =======================================================================================
 export function spawnMonster(def: MonDef, x: number, z: number, group: number): Monster {
-  const [rmin, rmax] = group >= 6 ? ([2.8, 9.0] as [number, number]) : GROUP_BOUNDS[group]
+  const [rmin, rmax] = group >= 6 ? ([3.6, CORE_R - 0.4] as [number, number]) : GROUP_BOUNDS[group]
   const root = engine.addEntity()
   Transform.create(root, { position: Vector3.create(x, -1.2, z), scale: Vector3.create(0.01, 0.01, 0.01) })
   const m: Monster = {
@@ -335,6 +336,68 @@ function hitMonster(m: Monster, dmg: number) {
       damageMonster(best, dmg * STAT.chain)
     }
   }
+  weaponFollowUp(m.x, m.z, dmg, m)
+}
+
+const alive = (o: Monster) => o.state !== 'dead' && o.state !== 'spawn'
+
+/**
+ * The chosen weapon's extra behaviour after a direct Astra hit at (x, z):
+ * Gada splashes around the target, Trishul pierces foes behind it, Sudarshan Chakra bounces.
+ * Also called by the boss so Kaaldoots around him take the follow-up.
+ */
+export function weaponFollowUp(x: number, z: number, dmg: number, target?: Monster) {
+  const w = currentWeapon()
+  const p = playerPos()
+  if (w.splash) {
+    const { r, k } = w.splash
+    ringFx(x, 0.2, z, r * 2.2, 0.35, 700)
+    burst('slam', x, 0.4, z, w.col)
+    for (const o of monsters) if (o !== target && alive(o) && Math.hypot(o.x - x, o.z - z) < r + o.def.scale * 0.4) damageMonster(o, dmg * k)
+  } else if (w.pierce) {
+    const { n, width, k } = w.pierce
+    const dx = x - p.x
+    const dz = z - p.z
+    const l = Math.hypot(dx, dz) || 1
+    const ux = dx / l
+    const uz = dz / l
+    const hits = monsters
+      .filter((o) => o !== target && alive(o))
+      .map((o) => ({ o, t: (o.x - p.x) * ux + (o.z - p.z) * uz, d: Math.abs((o.x - p.x) * uz - (o.z - p.z) * ux) }))
+      .filter((h) => h.t > l && h.t < w.range && h.d < width + h.o.def.scale * 0.3)
+      .sort((a, b) => a.t - b.t)
+      .slice(0, n)
+    let last = Vector3.create(x, 1.3, z)
+    for (const h of hits) {
+      const to = Vector3.create(h.o.x, h.o.height * h.o.def.scale * 0.5, h.o.z)
+      astraBolt(last, to, w.col)
+      last = to
+      damageMonster(h.o, dmg * k)
+    }
+  } else if (w.bounce) {
+    const { n, r, k } = w.bounce
+    const done = new Set<Monster>()
+    if (target) done.add(target)
+    let cx = x
+    let cz = z
+    let d = dmg
+    for (let i = 0; i < n; i++) {
+      let best: Monster | undefined
+      let bd = r
+      for (const o of monsters) {
+        if (done.has(o) || !alive(o)) continue
+        const dd = Math.hypot(o.x - cx, o.z - cz)
+        if (dd < bd) { bd = dd; best = o }
+      }
+      if (!best) break
+      d *= k
+      done.add(best)
+      astraBolt(Vector3.create(cx, 1.4, cz), Vector3.create(best.x, best.height * best.def.scale * 0.5, best.z), w.col)
+      damageMonster(best, d)
+      cx = best.x
+      cz = best.z
+    }
+  }
 }
 
 export function damageMonster(m: Monster, dmg: number) {
@@ -364,6 +427,7 @@ function kill(m: Monster) {
   if (!m.def.mini) {
     S.killed[m.def.letter] = true
     S.killedCount++
+    letterKilled(m.def.letter)
   }
   if (!m.def.dummy) onKill(m.def.dummy ? 0 : m.def.mini ? Math.max(1, m.def.hp * 0.5) : m.def.hp, m.ring)
   sfx('sfx_death', 0.75, 0.9 + Math.random() * 0.2)

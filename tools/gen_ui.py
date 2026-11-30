@@ -50,6 +50,9 @@ ICONS = {
     'b_shankh': ('श', (200, 220, 255), (90, 100, 230)), 'b_kavach': ('क', (255, 220, 100), (190, 120, 20)),
     'b_lakshmi': ('ल', (255, 200, 240), (220, 90, 190)), 'b_rakta': ('र', (255, 90, 90), (110, 10, 30)),
     'b_bana': ('ब', (210, 160, 255), (100, 50, 200)),
+    # Armoury weapons
+    'w_dhanush': ('ध', (170, 255, 120), (40, 140, 60)), 'w_gada': ('ग', (255, 190, 90), (170, 80, 20)),
+    'w_trishul': ('त', (140, 210, 255), (40, 80, 200)), 'w_chakra': ('च', (255, 230, 120), (220, 120, 20)),
 }
 for k, (g, a, b) in ICONS.items():
     badge('icon_' + k, g, a, b)
@@ -58,15 +61,26 @@ for k, (g, a, b) in ICONS.items():
 S = 256
 im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
-d.rounded_rectangle([4, 4, S - 5, S - 5], radius=22, fill=(18, 8, 38, 214))
-d.rounded_rectangle([4, 4, S - 5, S - 5], radius=22, outline=(240, 190, 80, 255), width=4)
-d.rounded_rectangle([12, 12, S - 13, S - 13], radius=16, outline=(150, 90, 220, 200), width=2)
+# ancient palette: deep maroon field, antique bronze rim (#B8862B), dark brown inner line, gold studs
+yy, xx = np.mgrid[0:S, 0:S]
+t = (yy / S)[..., None]
+field = np.array([58, 16, 18]) * (1 - t) + np.array([34, 12, 8]) * t     # maroon -> deep brown
+arr = np.zeros((S, S, 4), np.uint8)
+arr[..., :3] = field.astype(np.uint8)
+mask = Image.new('L', (S, S), 0)
+ImageDraw.Draw(mask).rounded_rectangle([4, 4, S - 5, S - 5], radius=22, fill=222)
+arr[..., 3] = np.array(mask)
+im = Image.fromarray(arr, 'RGBA')
+d = ImageDraw.Draw(im)
+d.rounded_rectangle([4, 4, S - 5, S - 5], radius=22, outline=(184, 134, 43, 255), width=4)
+d.rounded_rectangle([11, 11, S - 12, S - 12], radius=16, outline=(42, 22, 8, 230), width=3)
+d.rounded_rectangle([14, 14, S - 15, S - 15], radius=14, outline=(130, 86, 30, 150), width=1)
 for cx, cy in [(10, 10), (S - 11, 10), (10, S - 11), (S - 11, S - 11)]:
-    d.polygon([(cx, cy - 9), (cx + 9, cy), (cx, cy + 9), (cx - 9, cy)], fill=(255, 214, 110, 255), outline=(120, 60, 20, 255))
+    d.polygon([(cx, cy - 9), (cx + 9, cy), (cx, cy + 9), (cx - 9, cy)], fill=(214, 164, 70, 255), outline=(42, 22, 8, 255))
 im.save(OUT + '/panel.png')
-# light variant (card hover / selected)
+# highlighted variant (secondary buttons, boon cards): brighter gold rim
 im2 = im.copy(); d2 = ImageDraw.Draw(im2)
-d2.rounded_rectangle([4, 4, S - 5, S - 5], radius=22, outline=(120, 255, 210, 255), width=5)
+d2.rounded_rectangle([4, 4, S - 5, S - 5], radius=22, outline=(236, 190, 96, 255), width=5)
 im2.save(OUT + '/panel_hi.png')
 
 # --- vignette ----------------------------------------------------------------------------------------
@@ -75,7 +89,7 @@ yy, xx = np.mgrid[0:H, 0:W]
 d = np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2))
 a = np.clip((d - 0.62) / 0.55, 0, 1) ** 1.6 * 150
 arr = np.zeros((H, W, 4), np.uint8)
-arr[..., 0], arr[..., 1], arr[..., 2] = 14, 4, 30
+arr[..., 0], arr[..., 1], arr[..., 2] = 30, 10, 6
 arr[..., 3] = a.astype(np.uint8)
 Image.fromarray(arr, 'RGBA').save(OUT + '/vignette.png')
 print('ui art done', len(os.listdir(OUT)))

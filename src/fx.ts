@@ -2,8 +2,9 @@ import {
   engine,
   Entity,
   GltfContainer,
-  MeshRenderer,
+  GltfNodeModifiers,
   Material,
+  MeshRenderer,
   ParticleSystem,
   PBParticleSystem_BlendMode,
   PBParticleSystem_SimulationSpace,
@@ -13,6 +14,20 @@ import {
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { CX, CZ } from './generated/layout'
 import { c3, c4, label, RGB, TAU } from './util'
+
+/**
+ * Pooled effect orbs use an 80-triangle GLB instead of the primitive sphere: ~84 pooled spheres were the
+ * single largest triangle cost of the scene even while hidden. Colour is applied with GltfNodeModifiers.
+ */
+const ORB = 'assets/Models/fx/orb.glb'
+function orb(e: Entity) {
+  GltfContainer.create(e, { src: ORB, visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
+}
+function tint(e: Entity, col: RGB, intensity: number) {
+  GltfNodeModifiers.createOrReplace(e, {
+    modifiers: [{ path: '', material: { material: { $case: 'pbr', pbr: { albedoColor: c4(col), emissiveColor: c3(col), emissiveIntensity: intensity, metallic: 0, roughness: 0.5 } } } }]
+  })
+}
 
 // ------------------------------------------------------------------------------------------
 // Burst particle pool (<= 6 emitters, small maxParticles so the whole scene stays under budget)
@@ -127,7 +142,7 @@ export function fireProj(
   p.hr = size * 0.5 + 0.35
   p.rmin = rmin
   p.rmax = rmax
-  Material.setPbrMaterial(p.e, { albedoColor: c4(col), emissiveColor: c3(col), emissiveIntensity: 4 })
+  tint(p.e, col, 4)
   const t = Transform.getMutable(p.e)
   t.position = Vector3.create(x, y, z)
   t.scale = Vector3.create(size, size, size)
@@ -186,8 +201,9 @@ interface Bolt { e: Entity; t: number; dur: number; a: Vector3; b: Vector3 }
 const bolts: Bolt[] = []
 let boltI = 0
 
-export function astraBolt(from: Vector3, to: Vector3) {
+export function astraBolt(from: Vector3, to: Vector3, col?: RGB) {
   const b = bolts[boltI++ % bolts.length]
+  if (col) tint(b.e, col, 6)
   b.t = 0
   b.dur = 0.12
   b.a = Vector3.clone(from)
@@ -233,7 +249,7 @@ export function dropPickup(x: number, z: number, kind: string = 'amrit') {
   const tx = TextShape.getMutable(p.lbl)
   tx.text = ({ amrit: 'AMRIT', vajra: 'VAJRA x2', kavacha: 'KAVACHA', surya: 'SURYA' } as { [k: string]: string })[kind] || kind
   const c = PICK_COL[kind] || PICK_COL.amrit
-  Material.setPbrMaterial(p.root, { albedoColor: Color4.create(c[0], c[1], c[2], 1), emissiveColor: Color3.create(c[0], c[1], c[2]), emissiveIntensity: 5 })
+  tint(p.root, c, 5)
   p.on = true
   p.x = x
   p.z = z
@@ -298,16 +314,16 @@ export function initFx() {
   for (let i = 0; i < PROJ_N; i++) {
     const e = engine.addEntity()
     Transform.create(e, { position: Vector3.create(0, -60, 0), scale: Vector3.Zero() })
-    MeshRenderer.setSphere(e)
-    Material.setPbrMaterial(e, { albedoColor: Color4.create(1, 0.4, 0.1, 1), emissiveColor: Color3.create(1, 0.4, 0.1), emissiveIntensity: 4 })
+    orb(e)
+    tint(e, [1, 0.4, 0.1], 4)
     projs.push({ e, on: false, x: 0, y: 1, z: 0, vx: 0, vz: 0, life: 0, dmg: 1, hr: 0.6, rmin: 0, rmax: 999 })
   }
 
   for (let i = 0; i < 8; i++) {
     const e = engine.addEntity()
     Transform.create(e, { position: Vector3.create(0, -60, 0), scale: Vector3.Zero() })
-    MeshRenderer.setSphere(e)
-    Material.setPbrMaterial(e, { albedoColor: Color4.create(1, 0.9, 0.5, 1), emissiveColor: Color3.create(1, 0.8, 0.3), emissiveIntensity: 6 })
+    orb(e)
+    tint(e, [1, 0.85, 0.4], 6)
     bolts.push({ e, t: 99, dur: 0.12, a: Vector3.Zero(), b: Vector3.Zero() })
   }
 
@@ -321,8 +337,8 @@ export function initFx() {
   for (let i = 0; i < 6; i++) {
     const root = engine.addEntity()
     Transform.create(root, { position: Vector3.create(0, -60, 0), scale: Vector3.Zero() })
-    MeshRenderer.setSphere(root)
-    Material.setPbrMaterial(root, { albedoColor: Color4.create(1, 0.85, 0.3, 1), emissiveColor: Color3.create(1, 0.75, 0.2), emissiveIntensity: 5 })
+    orb(root)
+    tint(root, [1, 0.8, 0.25], 5)
     const ring = engine.addEntity()
     Transform.create(ring, { parent: root, scale: Vector3.create(1.8, 1.8, 1.8), rotation: Quaternion.fromEulerDegrees(90, 0, 0) })
     GltfContainer.create(ring, { src: 'assets/Models/glyphs/chakra.glb', visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })

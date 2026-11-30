@@ -1,16 +1,23 @@
 import { engine, Entity, GltfContainer, InputAction, inputSystem, PointerEventType, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
+import { SEAL_DROP, sealRoots } from './arena'
+import { showArmoury, tryTakeNearby } from './armoury'
+import { animateLetters, clearMantra, clearOmKaal, letterKilled, playOmKaal, startMantra } from './letters'
 import { playMusic, sfx, stopMusic } from './audio'
 import { bindBossDefeated, bossAreaDamage, clearBoss, spawnBoss, stunBoss, updateBoss } from './boss'
 import { DUMMY, MON_BY_LETTER, PRETA, RING_NAMES, RING_TITLES } from './config'
 import { burst, clearProjectiles, clearProjectilesNear, ringFx } from './fx'
-import { CORE_R, CX, CZ, GATES, GROUPS, GROUP_BOUNDS } from './generated/layout'
+import { CORE_R, CX, CZ, GATES, GROUPS, GROUP_BOUNDS, SEAL_WORD } from './generated/layout'
 import { initLeaderboard, submitScore } from './leaderboard'
 import { areaDamage, clearMonsters, livingMonsters, spawnMonster, stunAll, updateMonsters } from './monsters'
 import { playerPos, teleportTo } from './player'
 import { addScore, finishRun, floater, pickBoon, resetStats, rollBoons, STAT, tickProgress } from './progress'
 import { S, toast } from './state'
 import { clamp, TAU } from './util'
+
+/** player start in the south yard, facing the first gate; the training dummy stands to the east */
+export const SPAWN = { x: 40, z: 2.6 }
+const DUMMY_POS = { x: 55.8, z: 6.1 }
 
 interface Seal { e?: Entity; baseY: number; open: number; target: number }
 const seals: Seal[] = []
@@ -34,7 +41,7 @@ for (let i = 0; i < 24; i++) ambient.push({ name: 'Flame_' + i, speed: i, kind: 
 function findSeal(i: number) {
   const s = seals[i]
   if (!s.e) {
-    const e = engine.getEntityOrNullByName('GateSeal_' + i)
+    const e = sealRoots[i]
     if (e) {
       s.e = e
       s.baseY = Transform.get(e).position.y
@@ -43,10 +50,13 @@ function findSeal(i: number) {
   return s
 }
 const setSeal = (i: number, open: boolean) => (seals[i].target = open ? 1 : 0)
+/** "OM KAAL" with the not-yet-freed letters as dots, e.g. "OM K···" */
+export const sealWordText = (freed: number) =>
+  SEAL_WORD.map((c, i) => (i <= freed ? c : '·')).join('').replace(/^(..)/, '$1 ')
 
 function respawnFor(g: number) {
   if (g <= 0) {
-    S.respawn = { x: 40, z: 4, tx: 40, tz: 20 }
+    S.respawn = { x: SPAWN.x, z: SPAWN.z, tx: 40, tz: 20 }
     return
   }
   const gt = GATES[Math.min(g - 1, 5)]
@@ -91,9 +101,13 @@ export function resetGame(keepBuild = false, hard = false) {
   S.boardOpen = false
   S.tutPage = 0
   resetStats(keepBuild)
+  clearMantra()
+  clearOmKaal()
+  animateLetters()
+  showArmoury(true)
   respawnFor(0)
   playMusic('music_main', 0.4)
-  teleportTo(40, 4, 40, 20)
+  teleportTo(SPAWN.x, SPAWN.z, 40, 20)
 }
 
 export const TUT_PAGES = 7
@@ -130,6 +144,12 @@ export function toggleBoard() {
 
 export function startBattle() {
   if (S.phase !== 'title' && S.phase !== 'tutorial') return
+  if (!S.weapon) {
+    sfx('sfx_ui', 0.7, 0.6)
+    toast('PICK A WEAPON FIRST', 'Walk to a glowing pedestal in the Armoury and press E (or click it)', 3)
+    return
+  }
+  showArmoury(false)
   clearMonsters()
   clearProjectiles()
   S.boardOpen = false
@@ -138,7 +158,7 @@ export function startBattle() {
   S.helpT = 12
   S.time = 0
   S.hp = S.maxHp
-  teleportTo(40, 4, 40, 20)
+  teleportTo(SPAWN.x, SPAWN.z, 40, 20)
   sfx('sfx_roar', 0.5, 1.2)
   spawnGroup(0)
 }
@@ -170,6 +190,7 @@ function spawnGroup(g: number) {
     }
     spawnMonster(MON_BY_LETTER[L], x, z, g)
   })
+  startMantra(g)
   sfx('sfx_spawn', 0.8)
   sfx('sfx_conch', 0.5)
   toast(`RING ${RING_NAMES[g]} — ${RING_TITLES[g]}`, `Defeat ${letters.length} guardians to break the seal`, 3.2)
@@ -192,6 +213,7 @@ function reinforce(g: number) {
 }
 
 function enterBoss() {
+  clearMantra()
   S.phase = 'boss'
   S.group = 6
   S.ringHit = false
@@ -210,6 +232,7 @@ bindBossDefeated(() => {
   S.finalTime = S.time
   S.killed['Z'] = true
   S.killedCount++
+  letterKilled('Z')
   addScore(5000)
   clearMonsters()
   clearProjectiles()
@@ -231,6 +254,8 @@ bindBossDefeated(() => {
 
 // -----------------------------------------------------------------------------------------
 function useAbilities() {
+  // E next to an Armoury pedestal takes its weapon (before the battle) instead of a Chakra Burst
+  if ((S.phase === 'title' || S.phase === 'tutorial') && inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN) && tryTakeNearby()) return
   if (S.phase !== 'fight' && S.phase !== 'boss' && S.phase !== 'tutorial') return
   const p = playerPos()
   if (inputSystem.isTriggered(InputAction.IA_PRIMARY, PointerEventType.PET_DOWN) && S.burstCd <= 0) {
@@ -320,7 +345,7 @@ export function gameSystem(dt: number) {
     if (!livingMonsters().some((m) => m.def.dummy)) {
       dummyT -= dt
       if (dummyT <= 0) {
-        spawnMonster(DUMMY, 47, 5, 0)
+        spawnMonster(DUMMY, DUMMY_POS.x, DUMMY_POS.z, 0)
         dummyT = 1.4
       }
     }
@@ -334,7 +359,12 @@ export function gameSystem(dt: number) {
     if (g >= 1 && g < 6 && spawned[g] && !cleared[g] && !S.reinforced && S.groupAlive > 0 && S.groupAlive * 2 <= S.groupTotal) reinforce(g)
     if (g >= 0 && g < 6 && spawned[g] && !cleared[g] && S.groupAlive <= 0) {
       cleared[g] = true
-      setSeal(g, true)
+      clearMantra()
+      S.sealWord = g + 1
+      floater(`SEAL LETTER  ${SEAL_WORD[g]}  FREED  ·  ${sealWordText(g)}`, 3)
+      // the sixth seal (boss gate) opens after the OM KAAL letters assemble over the core
+      if (g === 5) playOmKaal(() => setSeal(5, true))
+      else setSeal(g, true)
       burst('gate', GATES[g].x, 1.8, GATES[g].z)
       ringFx(GATES[g].x, 0.2, GATES[g].z, 10, 0.8, 300)
       sfx('sfx_gate', 1)
@@ -384,7 +414,7 @@ export function gameSystem(dt: number) {
     const d = s.target - s.open
     if (Math.abs(d) > 0.0001) {
       s.open = clamp(s.open + Math.sign(d) * dt * 0.7, 0, 1)
-      Transform.getMutable(s.e).position.y = s.baseY - 4.6 * (s.open * s.open * (3 - 2 * s.open))
+      Transform.getMutable(s.e).position.y = s.baseY - SEAL_DROP * (s.open * s.open * (3 - 2 * s.open))
     }
   }
   ambientAnim(clock)

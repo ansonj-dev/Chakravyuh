@@ -14,6 +14,7 @@ import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { sfx } from './audio'
 import { addScore, astraDamage } from './progress'
 import { tryAstra } from './combat'
+import { weaponFollowUp } from './monsters'
 import { BOSS, KAALDOOT } from './config'
 import { burst, clearProjectilesNear, fireProj, ringFx } from './fx'
 import { CORE_R, CX, CZ } from './generated/layout'
@@ -105,7 +106,7 @@ export function spawnBoss() {
   MeshCollider.setBox(hit, ColliderLayer.CL_POINTER)
   pointerEventsSystem.onPointerDown(
     { entity: hit, opts: { button: InputAction.IA_POINTER, maxDistance: 40, hoverText: BOSS.name } },
-    () => tryAstra(CX, 3.8, CZ, () => damageBoss(astraDamage()))
+    () => tryAstra(CX, 3.8, CZ, () => { const d = astraDamage(); damageBoss(d); weaponFollowUp(CX, CZ, d) })
   )
   const nm = label(root, `Z · ${BOSS.name}`, [0, 8.4, 0], 4, [1, 0.85, 0.4])
   Billboard.createOrReplace(nm, { billboardMode: BillboardMode.BM_Y })

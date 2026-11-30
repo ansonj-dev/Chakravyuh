@@ -23,6 +23,11 @@ rng = np.random.default_rng(26)
 
 def ttf_from_woff(pkg, subset, weight, out):
     src = os.path.join(FONT_DIR, pkg, "files", f"{pkg}-{subset}-{weight}-normal.woff")
+    if not os.path.exists(src):
+        # no @fontsource packages installed: reuse a previously converted TTF
+        for cand in (out, os.path.join(ROOT, "tools", "tools", "out", os.path.basename(out))):
+            if os.path.exists(cand):
+                return cand
     f = TTFont(src)
     f.flavor = None
     f.save(out)
@@ -277,7 +282,7 @@ def make_floor():
     for k, g in enumerate(L.GATE_DEG):
         gx, gz = L.pol(L.WALL_R[k], math.radians(g))
         px, py = to_px(gx, gz)
-        rr = 1.7 * PX
+        rr = (L.GATE_W / 2 + 0.3) * PX
         de.ellipse([px - rr, py - rr, px + rr, py + rr], outline=gold, width=7)
 
     # entry path: arrow from the spawn to gate 1
@@ -315,7 +320,12 @@ def make_thumb(sky, floor):
 
 
 if __name__ == "__main__":
-    sky = make_sky()
-    a, e = make_floor()
-    make_thumb(sky, a)
-    print("textures done")
+    if "--floor" in sys.argv:
+        # only the floor mandala (keeps the hand-tuned sky and thumbnail)
+        make_floor()
+        print("floor done")
+    else:
+        sky = make_sky()
+        a, e = make_floor()
+        make_thumb(sky, a)
+        print("textures done")

@@ -20,6 +20,7 @@
     "chakravyuh"
   ],
   "scene": {
+    "base": "0,0",
     "parcels": [
       "0,0",
       "0,1",
@@ -46,8 +47,7 @@
       "4,2",
       "4,3",
       "4,4"
-    ],
-    "base": "0,0"
+    ]
   },
   "spawnPoints": [
     {
@@ -55,16 +55,16 @@
       "default": true,
       "position": {
         "x": [
-          38.5,
-          41.5
+          38.79999923706055,
+          41.20000076293945
         ],
         "y": [
           0,
           0
         ],
         "z": [
-          2.200000047683716,
-          5.199999809265137
+          1.899999976158142,
+          3.200000047683716
         ]
       },
       "cameraTarget": {
@@ -84,5 +84,8 @@
   },
   "landscapeTerrain": false,
   "rating": "A",
-  "creator": "0x4420C1BfbAf323Eed67A4603dE81d4d668d1c906"
+  "creator": "0x4420C1BfbAf323Eed67A4603dE81d4d668d1c906",
+  "worldConfiguration": {
+    "name": "sidekick.dcl.eth"
+  }
 }

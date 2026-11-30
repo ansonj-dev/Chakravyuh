@@ -1,9 +1,12 @@
 import { engine, EnvironmentFog, Skybox, SkyboxTime, Sun } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import ReactEcs, { ReactEcsRenderer } from '@dcl/sdk/react-ecs'
+import { buildArena } from './arena'
+import { buildArmoury } from './armoury'
+import { buildScenery } from './scenery'
 import { bindHurt, bindPickup, initFx } from './fx'
 import { initGame } from './game'
-import { animateLetters } from './letters'
+import { initLetters } from './letters'
 import { hurtPlayer } from './player'
 import { usePower } from './progress'
 import { uiComponent } from './ui'
@@ -31,10 +34,13 @@ export function main() {
   })
   SkyboxTime.createOrReplace(root, { fixedTime: 64800 })
 
+  buildArena()
+  buildArmoury()
+  buildScenery()
   initFx()
   bindHurt((d) => hurtPlayer(d))
   bindPickup((kind) => usePower(kind as any))
-  animateLetters()
+  initLetters()
   initGame()
   ReactEcsRenderer.setUiRenderer(uiComponent)
 }

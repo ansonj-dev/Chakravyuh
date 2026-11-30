@@ -2,12 +2,14 @@ import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { engine, Transform } from '@dcl/sdk/ecs'
 import { BOSS, RING_NAMES, RING_TITLES } from './config'
-import { CX, CZ, GATES } from './generated/layout'
+import { CX, CZ, GATES, SEAL_WORD, SIZE, WALL_R } from './generated/layout'
 import { chooseBoon, kaalMode, openTutorial, playAgain, startBattle, toggleBoard, TUT_PAGES, tutBack, tutNext } from './game'
 import { board, myBest } from './leaderboard'
 import { livingMonsters } from './monsters'
 import { boonById, comboMult, STAT } from './progress'
 import { S } from './state'
+import { nearbyWeapon } from './armoury'
+import { weaponById, WEAPONS } from './weapons'
 
 // ------------------------------------------------------------------------------------------------
 // style kit
@@ -16,9 +18,14 @@ const DISPLAY = 'assets/fonts/YatraOne_400Regular.ttf'
 const BODY = 'assets/fonts/Rajdhani_700Bold.ttf'
 const UI = 'assets/Images/ui/'
 const col = (r: number, g: number, b: number, a = 1) => Color4.create(r / 255, g / 255, b / 255, a)
-const GOLD = col(255, 214, 110)
-const CREAM = col(255, 244, 224)
-const INK = col(14, 6, 28)
+// ancient palette: antique bronze / brown-gold on deep maroon, dark brown shadows
+const BRONZE = col(184, 134, 43) // #B8862B
+const SHADOW = col(42, 22, 8) // #2A1608
+const GOLD = col(226, 182, 96)
+const CREAM = col(246, 228, 196)
+const HEAD_HI = col(240, 206, 140)
+const MUTED = col(196, 166, 124)
+const INK = col(30, 12, 6)
 const RING_COL = [col(255, 90, 100), col(255, 175, 60), col(80, 235, 140), col(70, 205, 255), col(165, 125, 255), col(255, 100, 210), col(255, 214, 110)]
 const RAINBOW = [col(255, 90, 100), col(255, 150, 60), col(255, 214, 80), col(110, 235, 130), col(80, 205, 255), col(160, 125, 255), col(255, 100, 210)]
 const phase = () => Math.floor(Date.now() / 140)
@@ -45,6 +52,33 @@ const Rainbow = (p: { text: string; size: number; shift?: number; display?: bool
           {ch !== ' ' && <Txt v={ch} size={p.size} c={RAINBOW[(i + ph) % RAINBOW.length]} display={p.display !== false} ow={0.3} />}
         </UiEntity>
       ))}
+    </UiEntity>
+  )
+}
+
+/**
+ * One solid colour with a faked outline: Label has no outline in this SDK version, so the same text is
+ * stacked several times at small offsets in the shadow colour behind the main label.
+ */
+const Solid = (p: { text: string; size: number; c?: Color4; shadow?: Color4; w?: number; display?: boolean; off?: number }) => {
+  const w = p.w ?? 720
+  const h = Math.round(p.size * 1.3)
+  const o = p.off ?? 2
+  const font = p.display === false ? BODY : DISPLAY
+  const layer = (dx: number, dy: number, c: Color4, key: string) => (
+    <UiEntity key={key} uiTransform={{ positionType: 'absolute', position: { left: dx, top: dy }, width: w, height: h }}>
+      <Label value={p.text} fontSize={p.size} color={c} fontSrc={font} textAlign="middle-center" uiTransform={{ width: w, height: h }} />
+    </UiEntity>
+  )
+  const sh = p.shadow ?? SHADOW
+  return (
+    <UiEntity uiTransform={{ width: w, height: h }}>
+      {layer(-o, 0, sh, 'l')}
+      {layer(o, 0, sh, 'r')}
+      {layer(0, -o, sh, 'u')}
+      {layer(0, o, sh, 'd')}
+      {layer(o + 1, o + 2, sh, 's')}
+      {layer(0, 0, p.c ?? BRONZE, 'm')}
     </UiEntity>
   )
 }
@@ -110,7 +144,7 @@ function Radar() {
   const pt = Transform.getOrNull(engine.PlayerEntity)
   const px = pt ? pt.position.x : CX
   const pz = pt ? pt.position.z : CZ
-  const sc = R / 40
+  const sc = R / (SIZE / 2) // metres -> px: the radar edge is the parcel edge
   const dot = (x: number, z: number, size: number, c: Color4, key: string) => (
     <UiEntity
       key={key}
@@ -122,7 +156,7 @@ function Radar() {
   return (
     <Panel w={R * 2 + 24} h={R * 2 + 24} pos={{ left: 10, top: 190 }} pad={12}>
       <UiEntity uiTransform={{ width: R * 2, height: R * 2 }}>
-        {[1, 0.78, 0.55, 0.32].map((k, i) => (
+        {WALL_R.map((w) => w / (SIZE / 2)).map((k, i) => (
           <UiEntity
             key={'r' + i}
             uiTransform={{ positionType: 'absolute', width: R * 2 * k, height: R * 2 * k, position: { left: R * (1 - k), top: R * (1 - k) } }}
@@ -147,20 +181,29 @@ function Hud() {
   const cdFrac = (cd: number, max: number) => (cd > 0 ? Math.min(1, cd / max) : 0)
   const burstMax = 5 * STAT.burstCdMul
   const conchMax = 14 * STAT.conchCdMul
-  const rc = RING_COL[Math.max(0, ring)]
   return (
     <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute' }}>
       {/* ring + seals */}
       <Panel w={400} pos={{ top: 6, left: '50%' }} margin={{ left: -200 }} pad={8}>
-        <Txt v={ringName} size={20} c={rc} display ow={0.25} />
+        <Solid text={ringName} size={21} c={GOLD} w={380} off={1} />
         <Seals />
+        {S.phase !== 'tutorial' && (
+          <UiEntity uiTransform={{ flexDirection: 'row', margin: { top: 2 } }}>
+            {SEAL_WORD.map((L, i) => (
+              <UiEntity key={'w' + i} uiTransform={{ width: 22, height: 22, margin: { left: i === 2 ? 10 : 1, right: 1 } }}>
+                <Txt v={L} size={19} c={i < S.sealWord ? GOLD : col(120, 90, 60, 0.7)} display w={22} h={22} />
+              </UiEntity>
+            ))}
+            <Txt v="  seal word" size={13} c={MUTED} />
+          </UiEntity>
+        )}
         {ring >= 0 && ring < 6 && <Txt v={`GUARDIANS LEFT  ${S.groupAlive}`} size={15} c={CREAM} />}
       </Panel>
 
       {/* target / boss */}
       {S.bossActive && (
         <Panel w={470} pos={{ top: 128, left: '50%' }} margin={{ left: -235 }} pad={8}>
-          <Txt v={`${BOSS.name}   ·   PHASE ${S.bossPhase}/3`} size={20} c={col(220, 160, 255)} display ow={0.25} />
+          <Solid text={`${BOSS.name}   ·   PHASE ${S.bossPhase}/3`} size={21} c={GOLD} w={440} off={1} />
           <Bar w={440} h={16} v={S.bossHp / S.bossMax} c={col(190, 70, 255)} />
         </Panel>
       )}
@@ -171,7 +214,7 @@ function Hud() {
           )}
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'flex-start' }}>
             <Txt v={lh.name} size={20} c={GOLD} display ow={0.22} />
-            <Txt v={lh.title} size={14} c={col(200, 190, 230)} />
+            <Txt v={lh.title} size={14} c={MUTED} />
             <Bar w={230} h={10} v={lh.hp / lh.max} c={col(255, 70, 80)} />
           </UiEntity>
         </Panel>
@@ -179,7 +222,7 @@ function Hud() {
 
       {/* score / level / timer */}
       <Panel w={230} pos={{ top: 6, right: 8 }} pad={10}>
-        <Txt v={S.hard ? 'KAAL MODE' : 'SCORE'} size={13} c={S.hard ? col(255, 90, 90) : col(190, 170, 230)} />
+        <Txt v={S.hard ? 'KAAL MODE' : 'SCORE'} size={13} c={S.hard ? col(255, 90, 90) : MUTED} />
         <Txt v={num(S.score)} size={34} c={GOLD} display ow={0.3} />
         <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { top: 2 } }}>
           <Txt v={`LV ${S.level}`} size={18} c={col(120, 235, 160)} display />
@@ -192,7 +235,7 @@ function Hud() {
           <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center', margin: { top: 4 } }}>
             <Rainbow text={`COMBO x${S.combo}`} size={22} />
             <Bar w={150} h={6} v={S.comboT / 4.5} c={RAINBOW[phase() % 7]} />
-            <Txt v={`score x${comboMult().toFixed(2)}`} size={12} c={col(200, 190, 230)} />
+            <Txt v={`score x${comboMult().toFixed(2)}`} size={12} c={MUTED} />
           </UiEntity>
         )}
       </Panel>
@@ -223,6 +266,7 @@ function Hud() {
         </UiEntity>
         <Bar w={340} h={16} v={S.hp / S.maxHp} c={S.kavacha > 0 ? col(90, 255, 180) : S.hp / S.maxHp > 0.35 ? col(255, 170, 50) : col(240, 50, 60)} />
         <UiEntity uiTransform={{ flexDirection: 'row', margin: { top: 8 } }}>
+          <WeaponSlot />
           <Ability name="burst" label="E  CHAKRA BURST" cd={S.burstCd} frac={cdFrac(S.burstCd, burstMax)} />
           <Ability name="conch" label="F  SHANKHNAAD" cd={S.conchCd} frac={cdFrac(S.conchCd, conchMax)} />
         </UiEntity>
@@ -231,7 +275,7 @@ function Hud() {
       {/* toast */}
       {S.toastT > 0 && (
         <UiEntity uiTransform={{ positionType: 'absolute', position: { top: '24%', left: '50%' }, width: 760, margin: { left: -380 }, flexDirection: 'column', alignItems: 'center', opacity: Math.min(1, S.toastT * 1.5) }}>
-          <Rainbow text={S.toast} size={36} shift={3} />
+          <Solid text={S.toast} size={38} c={GOLD} w={760} />
           <Txt v={S.toastSub} size={20} c={CREAM} />
         </UiEntity>
       )}
@@ -239,7 +283,7 @@ function Hud() {
       {/* help */}
       {S.helpT > 0 && S.phase === 'fight' && (
         <Panel w={620} pos={{ bottom: 150, left: '50%' }} margin={{ left: -310 }} pad={8}>
-          <Txt v="CLICK an asura to fire · E Chakra Burst · F Shankhnaad stun · dodge the red zones · grab glowing pickups" size={16} />
+          <Txt v="CLICK an asura to strike · E Chakra Burst · F Shankhnaad · shoot the PULSING Sanskrit letters for a blessing" size={16} />
         </Panel>
       )}
 
@@ -282,7 +326,7 @@ function Boons() {
               <Icon name={b.icon} size={64} />
               <Txt v={b.name} size={20} c={GOLD} display ow={0.22} />
               <Txt v={b.desc} size={15} w={200} h={52} wrap />
-              <Txt v={`[ ${i + 1} ]  or tap`} size={15} c={col(120, 255, 200)} />
+              <Txt v={`[ ${i + 1} ]  or tap`} size={15} c={HEAD_HI} />
             </Panel>
           )
         })}
@@ -294,22 +338,69 @@ function Boons() {
 // ------------------------------------------------------------------------------------------------
 // screens
 // ------------------------------------------------------------------------------------------------
-const Btn = (p: { label: string; key_: string; onClick: () => void; w?: number; hi?: boolean }) => (
-  <Panel w={p.w || 300} h={56} hi={p.hi} pad={6} just="center" onClick={p.onClick} margin={{ top: 6 }}>
-    <Txt v={`[ ${p.key_} ]   ${p.label}`} size={22} c={p.hi ? col(130, 255, 210) : GOLD} display ow={0.25} />
-  </Panel>
-)
+const Btn = (p: { label: string; key_: string; onClick: () => void; w?: number; hi?: boolean; disabled?: string }) =>
+  p.disabled ? (
+    <UiEntity
+      uiTransform={{ width: p.w || 300, height: 56, margin: { top: 6 }, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+      uiBackground={{ texture: { src: UI + 'panel.png' }, textureMode: 'nine-slices', textureSlices: slices, color: col(120, 110, 100, 0.75) }}
+      onMouseDown={p.onClick}
+    >
+      <Txt v={`[ ${p.key_} ]   ${p.label}`} size={19} c={col(150, 140, 125)} display />
+      <Txt v={p.disabled} size={14} c={col(230, 170, 110)} />
+    </UiEntity>
+  ) : (
+    <Panel w={p.w || 300} h={56} hi={p.hi} pad={6} just="center" onClick={p.onClick} margin={{ top: 6 }}>
+      <Txt v={`[ ${p.key_} ]   ${p.label}`} size={22} c={p.hi ? HEAD_HI : GOLD} display ow={0.25} />
+    </Panel>
+  )
+
+const noWeapon = () => (S.weapon ? undefined : 'Pick a weapon first')
+
+/** chosen weapon slot shown beside the abilities */
+function WeaponSlot() {
+  const w = weaponById(S.weapon)
+  if (!w) return null
+  return (
+    <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { left: 10, right: 10 } }}>
+      <Icon name={'w_' + w.id} size={52} dim={S.astraCd > 0} />
+      <UiEntity uiTransform={{ flexDirection: 'column', margin: { left: 8 }, alignItems: 'flex-start' }}>
+        <Txt v={`CLICK  ${w.name.toUpperCase()}`} size={15} c={CREAM} />
+        <Txt v={S.mantra > 0 ? `MANTRA +25%  ${Math.ceil(S.mantra)}s` : `range ${w.range} m`} size={15} c={S.mantra > 0 ? col(255, 220, 120) : col(200, 180, 150)} />
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+/** "press E" prompt next to a pedestal, before the battle */
+function ArmouryPrompt() {
+  const w = nearbyWeapon()
+  if (!w) {
+    if (S.weapon) return null
+    return (
+      <Panel w={560} pos={{ bottom: 40, left: '50%' }} margin={{ left: -280 }} pad={8}>
+        <Txt v="THE ARMOURY · walk to a glowing pedestal and take a weapon before the battle" size={17} c={GOLD} />
+      </Panel>
+    )
+  }
+  const mine = S.weapon === w.id
+  return (
+    <Panel w={560} pos={{ bottom: 40, left: '50%' }} margin={{ left: -280 }} pad={8}>
+      <Txt v={mine ? `${w.name.toUpperCase()} · in your hands` : `[ E ] or click  ·  TAKE THE ${w.name.toUpperCase()}`} size={22} c={GOLD} display ow={0.25} />
+      <Txt v={w.desc} size={16} c={CREAM} />
+    </Panel>
+  )
+}
 
 function Title() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: '8%', left: '50%' }, width: 720, margin: { left: -360 }, flexDirection: 'column', alignItems: 'center' }}>
-      <Rainbow text="CHAKRAVYUH" size={74} />
-      <Rainbow text="चक्रव्यूह" size={46} shift={4} />
-      <Txt v="THE FINAL BOSS" size={26} c={GOLD} display ow={0.3} />
-      <Txt v="26 living letters · 25 asuras · one Lord of Time" size={19} c={col(255, 190, 150)} />
+      <Solid text="CHAKRAVYUH" size={90} off={3} />
+      <Solid text="चक्रव्यूह" size={56} off={2} />
+      <Solid text="THE FINAL BOSS" size={28} c={GOLD} />
+      <Txt v="26 living letters · 25 asuras · one Lord of Time" size={19} c={MUTED} />
       {S.hard && <Txt v="KAAL MODE — everything is stronger, score x1.5" size={20} c={col(255, 100, 100)} display />}
       <UiEntity uiTransform={{ margin: { top: 14 }, flexDirection: 'column', alignItems: 'center' }}>
-        <Btn label={S.hard ? 'ENTER KAAL MODE' : 'BEGIN BATTLE'} key_="1" onClick={startBattle} />
+        <Btn label={S.hard ? 'ENTER KAAL MODE' : 'BEGIN BATTLE'} key_="1" onClick={startBattle} disabled={noWeapon()} />
         <Btn label="TUTORIAL" key_="2" onClick={openTutorial} hi />
         <Btn label="LEADERBOARD" key_="3" onClick={toggleBoard} hi />
       </UiEntity>
@@ -318,10 +409,10 @@ function Title() {
 }
 
 const TUT: Array<{ title: string; lines: string[]; icons?: string[] }> = [
-  { title: 'WELCOME, WARRIOR', lines: ['Abhimanyu entered the Chakravyuh and never came out.', 'Six rings of living letters guard its heart. Defeat the 25 asura guardians (A to Y), break every seal, then face Kaalchakra, Lord of Time (Z · ॐ).', 'This is a short, fierce fight: about 6 to 8 minutes.'] },
-  { title: 'MOVE & STRIKE', lines: ['WASD to move · mouse to look · SPACE to jump.', 'CLICK (or TAP) an asura to hurl your Astra. Keep clicking to fire fast.', 'Try it now on the Training Dhenuka standing in the yard to your right. He is harmless and comes back.'], icons: ['astra'] },
+  { title: 'WELCOME, WARRIOR', lines: ['Abhimanyu entered the Chakravyuh and never came out.', 'Six rings of living letters guard its heart. Defeat the 25 asura guardians (A to Y), break every seal, then face Kaalchakra, Lord of Time (Z · ॐ).', 'This is a short, fierce fight: about 6 to 10 minutes.'] },
+  { title: 'MOVE & STRIKE', lines: ['WASD to move · mouse to look · SPACE to jump. The walls are too tall to jump or glide over: every ring is entered through its gate.', 'THE ARMOURY: beside the entrance stand four glowing pedestals. Walk up and press E (or click) to take a weapon. The battle cannot begin without one, and Kaal Mode remembers your choice.', 'DHANUSH bow: fast, light, longest range · GADA mace: slow, heavy, splash · TRISHUL: pierces a line of foes · SUDARSHAN CHAKRA: bounces between foes.', 'CLICK (or TAP) an asura to strike. Try it on the Training Dhenuka in the yard to your right: he is harmless and comes back.'], icons: ['w_dhanush', 'w_gada', 'w_trishul', 'w_chakra'] },
   { title: 'YOUR POWERS', lines: ['E  ·  CHAKRA BURST: a heavy blast around you that also wipes enemy shots. Ready every 5s.', 'F  ·  SHANKHNAAD: the conch freezes every foe nearby for a few seconds. Ready every 14s.', 'On touch screens use the E and F buttons.'], icons: ['burst', 'conch'] },
-  { title: 'THE SIX RINGS', lines: ['Each ring is sealed. Kill every guardian to break the seal, pick a boon, then walk through the opened gate.', 'Halfway through a fight, REINFORCEMENTS burst from the walls. Deeper rings hit harder and faster.', 'Red glowing patches on the floor are telegraphed attacks. Move out of them!'] },
+  { title: 'THE SIX RINGS', lines: ['Each ring is sealed. Kill every guardian to break the seal, pick a boon, then walk through the opened gate. Halfway through a fight, REINFORCEMENTS burst from the walls.', 'LIVING LETTERS: every English letter on the walls belongs to the guardian of that letter. Slay it and all its letters, and the Sanskrit letter beside each one, stop moving and glow gold.', 'BEEJ MANTRA: in every ring three Sanskrit letters on the inner wall pulse brightly. Strike one with your weapon for a blessing: +25% damage, an Amrit, or an instant Shankh.', 'The six seals spell OM KAAL. Free them all and the word assembles over the core as the last gate opens. Red patches on the floor are attacks: move out!'] },
   { title: 'POWER & GLORY', lines: ['Kills give SCORE and XP. Chain kills quickly for a COMBO multiplier. Levels give permanent strength.', 'Break a seal to choose a BOON with keys 1, 2, 3 or by tapping a card. A ring without a single hit earns a PERFECT bonus.', 'Pickups: AMRIT heals · VAJRA double damage · KAVACHA shield · SURYA rapid fire.'], icons: ['amrit', 'vajra', 'kavacha', 'surya'] },
   { title: 'THE FINAL BOSS', lines: ['Kaalchakra fights in three phases: spiral volleys, slam zones with summoned Kaaldoots, and finally a closing circle of fire.', 'Burst clears his volleys. Conch buys you time. Stay inside the circle.', 'Win to earn a RANK, a place on the leaderboard and Kaal Mode, a harder run that lets you keep every boon.'] },
   { title: 'THE GUARDIANS', lines: [] }
@@ -333,8 +424,8 @@ function Tutorial() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: '6%', left: '50%' }, width: 700, margin: { left: -350 }, flexDirection: 'column', alignItems: 'center' }}>
       <Panel w={700} pad={16}>
-        <Txt v={`TUTORIAL  ${S.tutPage + 1} / ${TUT_PAGES}`} size={15} c={col(160, 150, 200)} />
-        <Rainbow text={pg.title} size={34} shift={S.tutPage} />
+        <Txt v={`TUTORIAL  ${S.tutPage + 1} / ${TUT_PAGES}`} size={15} c={MUTED} />
+        <Solid text={pg.title} size={36} w={660} />
         {pg.icons && (
           <UiEntity uiTransform={{ flexDirection: 'row', margin: { top: 4, bottom: 4 } }}>
             {pg.icons.map((n) => (
@@ -346,7 +437,7 @@ function Tutorial() {
         )}
         {pg.lines.map((l, i) => (
           <UiEntity key={i} uiTransform={{ margin: { top: 6 } }}>
-            <Txt v={l} size={19} w={650} h={l.length > 95 ? 52 : 28} wrap />
+            <Txt v={l} size={19} w={650} h={Math.max(1, Math.ceil(l.length / 66)) * 25 + 3} wrap />
           </UiEntity>
         ))}
         {last && (
@@ -355,7 +446,7 @@ function Tutorial() {
         <UiEntity uiTransform={{ flexDirection: 'row', margin: { top: 10 } }}>
           <Btn label={S.tutPage === 0 ? 'MENU' : 'BACK'} key_="2" onClick={tutBack} w={200} hi />
           <UiEntity uiTransform={{ width: 20 }} />
-          <Btn label={last ? 'BEGIN BATTLE' : 'NEXT'} key_="1" onClick={tutNext} w={last ? 280 : 200} />
+          <Btn label={last ? 'BEGIN BATTLE' : 'NEXT'} key_="1" onClick={tutNext} w={last ? 280 : 200} disabled={last ? noWeapon() : undefined} />
         </UiEntity>
       </Panel>
     </UiEntity>
@@ -367,17 +458,17 @@ function Board() {
   return (
     <UiEntity uiTransform={{ positionType: 'absolute', position: { top: '10%', left: '50%' }, width: 620, margin: { left: -310 } }}>
       <Panel w={620} pad={16}>
-        <Rainbow text="LEADERBOARD" size={34} />
-        <Txt v="live scores of warriors in this scene · legends are mythic bots" size={14} c={col(160, 150, 200)} />
+        <Solid text="LEADERBOARD" size={36} w={580} />
+        <Txt v="live scores of warriors in this scene · legends are mythic bots" size={14} c={MUTED} />
         <UiEntity uiTransform={{ flexDirection: 'column', margin: { top: 8 } }}>
           {board.slice(0, 10).map((e, i) => {
             const mine = !!me && e.name === me.name && e.score === me.score
             return (
-              <UiEntity key={i} uiTransform={{ flexDirection: 'row', width: 580, height: 30, alignItems: 'center' }} uiBackground={{ color: mine ? col(110, 255, 200, 0.18) : i % 2 ? col(255, 255, 255, 0.04) : col(0, 0, 0, 0) }}>
+              <UiEntity key={i} uiTransform={{ flexDirection: 'row', width: 580, height: 30, alignItems: 'center' }} uiBackground={{ color: mine ? col(226, 182, 96, 0.2) : i % 2 ? col(255, 255, 255, 0.04) : col(0, 0, 0, 0) }}>
                 <Txt v={`${i + 1}`} size={19} c={GOLD} w={40} h={30} display />
-                <Txt v={e.name + (e.hard ? '  [KAAL]' : '')} size={19} c={e.legend ? col(190, 170, 255) : CREAM} w={290} h={30} align="middle-left" />
+                <Txt v={e.name + (e.hard ? '  [KAAL]' : '')} size={19} c={e.legend ? MUTED : CREAM} w={290} h={30} align="middle-left" />
                 <Txt v={num(e.score)} size={20} c={GOLD} w={110} h={30} align="middle-right" display />
-                <Txt v={fmt(e.time)} size={16} c={col(200, 190, 230)} w={70} h={30} />
+                <Txt v={fmt(e.time)} size={16} c={MUTED} w={70} h={30} />
                 <Txt v={e.rank} size={20} c={rankCol(e.rank)} w={40} h={30} display />
               </UiEntity>
             )
@@ -436,13 +527,14 @@ export function uiComponent() {
   )
   return (
     <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute' }}>
-      {edge(Color4.create(0.4, 0.2, 0.9, 1), 0.7)}
+      {edge(Color4.create(0.45, 0.16, 0.08, 1), 0.7)}
       {hurt > 0 && edge(Color4.create(1, 0.05, 0.05, 1), Math.min(1, hurt * 2.4))}
       {S.kavacha > 0 && edge(Color4.create(0.2, 1, 0.6, 1), 0.55)}
       {S.vajra > 0 && edge(Color4.create(1, 0.85, 0.2, 1), 0.45)}
       {(S.phase === 'fight' || S.phase === 'boss') && <Hud />}
       {S.phase === 'tutorial' && !S.boardOpen && <Hud />}
       {S.phase === 'title' && !S.boardOpen && <Title />}
+      {(S.phase === 'title' || S.phase === 'tutorial') && !S.boardOpen && <ArmouryPrompt />}
       {S.phase === 'tutorial' && <Tutorial />}
       {S.phase === 'victory' && !S.boardOpen && <Victory />}
       {S.phase === 'victory' && <Score />}

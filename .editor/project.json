@@ -1,3 +1,12 @@
 {
-  "id": "6d101d62-1222-45c2-9b2f-683e7f7c4156"
+  "id": "6d101d62-1222-45c2-9b2f-683e7f7c4156",
+  "skipPublishWarning": false,
+  "deployments": {
+    "world:sidekick.dcl.eth:0,0": {
+      "publishedAt": 1795934865029,
+      "deploymentHash": "bafkreidh2v2rsnkmvthwzgl2ioqcvjj4cy2hqv4ynjqjanuyyzslozdk5a",
+      "parcel": "0,0",
+      "worldName": "sidekick.dcl.eth"
+    }
+  }
 }

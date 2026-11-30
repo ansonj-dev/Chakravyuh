@@ -1,6 +1,7 @@
 import { sfx } from './audio'
 import { PLAYER } from './config'
 import { S, toast } from './state'
+import { weaponById } from './weapons'
 
 /** Live player stats (base values in config.PLAYER, modified by level-ups and boons). */
 export const STAT = {
@@ -22,6 +23,7 @@ const BASE = { ...STAT }
 export function resetStats(keepBuild: boolean) {
   if (!keepBuild) {
     Object.assign(STAT, BASE)
+    S.weapon = ''
     S.boons = []
     S.level = 1
     S.xp = 0
@@ -36,7 +38,9 @@ export function resetStats(keepBuild: boolean) {
   S.kills = 0
   S.perfectRings = 0
   S.ringHit = false
-  S.vajra = S.kavacha = S.surya = 0
+  S.vajra = S.kavacha = S.surya = S.mantra = 0
+  S.mantraHits = 0
+  S.sealWord = 0
   S.reinforced = false
   S.boonOpen = false
   S.boonChoices = []
@@ -150,8 +154,11 @@ export function usePower(k: PowerKind) {
   sfx('sfx_pickup', 0.85, k === 'amrit' ? 1 : 1.25)
 }
 
-export const astraDamage = () => STAT.astraDmg * (S.vajra > 0 ? 2 : 1)
-export const astraCooldown = () => PLAYER.astraCd * STAT.cdMul * (S.surya > 0 ? 0.4 : 1)
+/** the Armoury weapon (Dhanush if none: the tutorial dummy can be hit before choosing) */
+export const currentWeapon = () => weaponById(S.weapon) ?? weaponById('dhanush')!
+export const astraDamage = () => STAT.astraDmg * currentWeapon().dmg * (S.vajra > 0 ? 2 : 1) * (S.mantra > 0 ? 1.25 : 1)
+export const astraCooldown = () => PLAYER.astraCd * STAT.cdMul * currentWeapon().cd * (S.surya > 0 ? 0.4 : 1)
+export const astraRange = () => currentWeapon().range
 
 export function tickProgress(dt: number) {
   if (S.comboT > 0) {
@@ -161,6 +168,7 @@ export function tickProgress(dt: number) {
   if (S.vajra > 0) S.vajra -= dt
   if (S.kavacha > 0) S.kavacha -= dt
   if (S.surya > 0) S.surya -= dt
+  if (S.mantra > 0) S.mantra -= dt
   for (const f of S.floaters) f.t -= dt
   S.floaters = S.floaters.filter((f) => f.t > 0)
 }

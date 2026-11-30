@@ -56,6 +56,10 @@ export const S = {
   tutPage: 0,
   boardOpen: false,
   hard: false, // Kaal Mode (new game+)
+  weapon: '' as string, // chosen in the Armoury ('' = none yet); kept for Kaal Mode
+  mantra: 0, // seconds left of the +25% damage mantra blessing
+  mantraHits: 0,
+  sealWord: 0, // how many OM KAAL seal letters are free (0-6)
   reinforced: false,
   // end of run
   finalScore: 0,
