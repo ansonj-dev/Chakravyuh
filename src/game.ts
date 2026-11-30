@@ -169,9 +169,14 @@ export const playAgain = () => resetGame(false, false)
 export const kaalMode = () => resetGame(true, true)
 export const chooseBoon = (i: number) => pickBoon(i)
 
+/** pick a background track per ring so the music evolves as you go deeper */
+const RING_MUSIC = ['music_main', 'music_dark', 'music_dark', 'music_epic', 'music_epic', 'music_main']
+
 function spawnGroup(g: number) {
   spawned[g] = true
   S.group = g
+  // switch background music per ring (mantra layer keeps playing)
+  playMusic(RING_MUSIC[Math.min(g, 5)], 0.35)
   S.reinforced = false
   S.ringHit = false
   const letters = GROUPS[g]
